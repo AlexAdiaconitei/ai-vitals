@@ -35,6 +35,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AIVitals.AgentActivity", "s
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AIVitals.AgentActivity.Hook", "src\AIVitals.AgentActivity.Hook\AIVitals.AgentActivity.Hook.csproj", "{A4B55641-1825-4F4B-BCA8-A1A52026D002}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AIVitals.WindowsTests", "tests\AIVitals.WindowsTests\AIVitals.WindowsTests.csproj", "{7581D982-BE14-413A-A440-866262BB005A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -225,6 +227,18 @@ Global
 		{A4B55641-1825-4F4B-BCA8-A1A52026D002}.Release|x64.Build.0 = Release|Any CPU
 		{A4B55641-1825-4F4B-BCA8-A1A52026D002}.Release|x86.ActiveCfg = Release|Any CPU
 		{A4B55641-1825-4F4B-BCA8-A1A52026D002}.Release|x86.Build.0 = Release|Any CPU
+		{7581D982-BE14-413A-A440-866262BB005A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7581D982-BE14-413A-A440-866262BB005A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7581D982-BE14-413A-A440-866262BB005A}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{7581D982-BE14-413A-A440-866262BB005A}.Debug|x64.Build.0 = Debug|Any CPU
+		{7581D982-BE14-413A-A440-866262BB005A}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7581D982-BE14-413A-A440-866262BB005A}.Debug|x86.Build.0 = Debug|Any CPU
+		{7581D982-BE14-413A-A440-866262BB005A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7581D982-BE14-413A-A440-866262BB005A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7581D982-BE14-413A-A440-866262BB005A}.Release|x64.ActiveCfg = Release|Any CPU
+		{7581D982-BE14-413A-A440-866262BB005A}.Release|x64.Build.0 = Release|Any CPU
+		{7581D982-BE14-413A-A440-866262BB005A}.Release|x86.ActiveCfg = Release|Any CPU
+		{7581D982-BE14-413A-A440-866262BB005A}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -257,7 +257,7 @@ Right-click does not use the native `ContextMenuStrip`. It opens a 344 px wide W
 - Separate Settings and Exit in the footer.
 - Clicking outside or pressing `Esc` closes the popover.
 
-Left-click opens the quick-status popup. The popup can control the widget without forcing the dashboard to open.
+Left-click opens the quick-status popup immediately, without waiting for the double-click timeout. Double-click opens the dashboard. Tray surfaces are anchored to the notification icon's Shell bounds, captured at activation as a fallback, and constrained to that monitor's work area in screen pixels. Opening quick status from the widget keeps its anchor near the pointer. The popup can control the widget without forcing the dashboard to open.
 
 ## 10. Dashboard
 

@@ -1,10 +1,10 @@
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media;
+using System.Windows.Interop;
 using System.Windows.Shapes;
 using AIVitals.AgentActivity;
 using AIVitals.Application;
-using Forms = System.Windows.Forms;
+using AIVitals.Platform.Windows;
 using InputKeyEventArgs = System.Windows.Input.KeyEventArgs;
 using WpfButton = System.Windows.Controls.Button;
 
@@ -12,6 +12,7 @@ namespace AIVitals.App;
 
 public partial class TrayMenuWindow : Window
 {
+    private System.Drawing.Rectangle _trayAnchor;
     private readonly Action _openDashboard;
     private readonly Action _openSettings;
     private readonly Func<Task> _toggleWidget;
@@ -77,6 +78,7 @@ public partial class TrayMenuWindow : Window
         _exit = exit;
         InitializeComponent();
         Deactivated += (_, _) => Hide();
+        DpiChanged += (_, _) => Dispatcher.BeginInvoke(() => PositionAtTrayIcon());
     }
 
     /// <param name="activityAvailable">
@@ -121,19 +123,21 @@ public partial class TrayMenuWindow : Window
         UpdateBannerText.Text = string.Format(format ?? "{0}", _pendingUpdate!.AvailableVersion);
     }
 
-    public void ShowNearCursor()
+    public void ShowAtTrayIcon(System.Drawing.Rectangle anchor)
     {
+        _trayAnchor = anchor;
         ApplySelectionStates();
         ApplyPendingUpdate();
+        new WindowInteropHelper(this).EnsureHandle();
+        PositionAtTrayIcon();
         if (!IsVisible) Show();
-        var dpi = VisualTreeHelper.GetDpi(this);
-        var cursor = Forms.Cursor.Position;
-        var area = Forms.Screen.FromPoint(cursor).WorkingArea;
-        Left = Math.Clamp(cursor.X / dpi.DpiScaleX - Width + 24, area.Left / dpi.DpiScaleX, area.Right / dpi.DpiScaleX - Width);
-        Top = Math.Clamp(cursor.Y / dpi.DpiScaleY - Height + 20, area.Top / dpi.DpiScaleY, area.Bottom / dpi.DpiScaleY - Height);
+        PositionAtTrayIcon();
         Activate();
         Focus();
     }
+
+    private void PositionAtTrayIcon() =>
+        TrayPopupPlacement.Position(new WindowInteropHelper(this).Handle, _trayAnchor);
 
     private void ApplySelectionStates()
     {

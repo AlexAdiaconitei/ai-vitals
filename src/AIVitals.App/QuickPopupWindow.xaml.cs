@@ -1,8 +1,8 @@
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media;
+using System.Windows.Interop;
 using AIVitals.Application;
-using Forms = System.Windows.Forms;
+using AIVitals.Platform.Windows;
 using InputKeyEventArgs = System.Windows.Input.KeyEventArgs;
 using WpfKey = System.Windows.Input.Key;
 
@@ -19,6 +19,7 @@ public partial class QuickPopupWindow : Window
     private readonly Func<Task> _recoverWidget;
     private readonly Func<Task> _applyUpdate;
     private AppUpdateStatus? _pendingUpdate;
+    private System.Drawing.Rectangle _anchor;
 
     public QuickPopupWindow(
         MainViewModel viewModel,
@@ -42,6 +43,7 @@ public partial class QuickPopupWindow : Window
         DataContext = viewModel;
         RefreshWidgetControls();
         Deactivated += (_, _) => Hide();
+        DpiChanged += (_, _) => Dispatcher.BeginInvoke(() => PositionAtAnchor());
     }
 
     /// <summary>
@@ -64,26 +66,21 @@ public partial class QuickPopupWindow : Window
         UpdateBannerText.Text = string.Format(format ?? "{0}", _pendingUpdate!.AvailableVersion);
     }
 
-    public void ShowNearCursor()
+    public void ShowAtAnchor(System.Drawing.Rectangle anchor)
     {
+        _anchor = anchor;
         RefreshWidgetControls();
         ApplyPendingUpdate();
+        new WindowInteropHelper(this).EnsureHandle();
+        PositionAtAnchor();
         if (!IsVisible) Show();
-        PositionNearCursor();
+        PositionAtAnchor();
         Activate();
         Focus();
     }
 
-    private void PositionNearCursor()
-    {
-        var dpi = VisualTreeHelper.GetDpi(this);
-        var cursor = Forms.Cursor.Position;
-        var workArea = Forms.Screen.FromPoint(cursor).WorkingArea;
-        var left = cursor.X / dpi.DpiScaleX - Width + 28;
-        var top = cursor.Y / dpi.DpiScaleY - Height + 18;
-        Left = Math.Clamp(left, workArea.Left / dpi.DpiScaleX, workArea.Right / dpi.DpiScaleX - Width);
-        Top = Math.Clamp(top, workArea.Top / dpi.DpiScaleY, workArea.Bottom / dpi.DpiScaleY - Height);
-    }
+    private void PositionAtAnchor() =>
+        TrayPopupPlacement.Position(new WindowInteropHelper(this).Handle, _anchor);
 
     private void OnClose(object sender, RoutedEventArgs eventArgs) => Hide();
 

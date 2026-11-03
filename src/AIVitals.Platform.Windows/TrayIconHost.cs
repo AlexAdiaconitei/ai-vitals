@@ -30,9 +30,9 @@ public sealed record TrayMenuAction(
 
 public sealed class TrayIconHost : IDisposable
 {
-    private readonly NotifyIcon _notifyIcon;
+    private readonly TrayNotificationIcon _notifyIcon;
     private readonly SynchronizationContext _uiContext;
-    private readonly System.Windows.Forms.Timer _leftClickTimer;
+    private Rectangle? _activationBounds;
     private bool _updateAvailable;
     private Action? _balloonClicked;
 
@@ -48,7 +48,7 @@ public sealed class TrayIconHost : IDisposable
         _uiContext = SynchronizationContext.Current
             ?? throw new InvalidOperationException("TrayIconHost must be created on the UI thread.");
 
-        _notifyIcon = new NotifyIcon
+        _notifyIcon = new TrayNotificationIcon
         {
             Icon = CreateTrayIcon(updateAvailable: false),
             Text = "AI Vitals",
@@ -58,35 +58,29 @@ public sealed class TrayIconHost : IDisposable
         {
             if (_balloonClicked is { } clicked) OnUi(clicked);
         };
-        _leftClickTimer = new System.Windows.Forms.Timer
-        {
-            Interval = SystemInformation.DoubleClickTime
-        };
-        _leftClickTimer.Tick += (_, _) =>
-        {
-            _leftClickTimer.Stop();
-            OnUi(showQuickView);
-        };
         _notifyIcon.MouseClick += (_, eventArgs) =>
         {
+            _activationBounds = _notifyIcon.GetBounds()
+                ?? new Rectangle(Cursor.Position, Size.Empty);
             if (eventArgs.Button == MouseButtons.Left)
             {
-                _leftClickTimer.Stop();
-                _leftClickTimer.Start();
+                OnUi(showQuickView);
             }
             if (eventArgs.Button == MouseButtons.Right)
             {
-                _leftClickTimer.Stop();
                 OnUi(showContextMenu);
             }
         };
         _notifyIcon.MouseDoubleClick += (_, eventArgs) =>
         {
             if (eventArgs.Button != MouseButtons.Left) return;
-            _leftClickTimer.Stop();
             OnUi(showDashboard);
         };
     }
+
+    public Rectangle GetAnchorBounds() => _notifyIcon.GetBounds()
+        ?? _activationBounds
+        ?? new Rectangle(Cursor.Position, Size.Empty);
 
     public void SetStatus(string text)
     {
@@ -123,8 +117,6 @@ public sealed class TrayIconHost : IDisposable
 
     public void Dispose()
     {
-        _leftClickTimer.Stop();
-        _leftClickTimer.Dispose();
         _notifyIcon.Visible = false;
         _notifyIcon.Icon?.Dispose();
         _notifyIcon.Dispose();

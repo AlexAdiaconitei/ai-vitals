@@ -222,7 +222,7 @@ public partial class App : System.Windows.Application
                 _monitor,
                 widgetPreferences,
                 SaveWidgetPreferencesAsync,
-                ShowQuickView,
+                ShowQuickViewNearCursor,
                 ShowDashboard);
             _widgetWindow.ApplyPreferences(widgetPreferences);
             _activityWidgetWindow = new ActivityWidgetWindow(
@@ -394,7 +394,10 @@ public partial class App : System.Windows.Application
         _trayIcon?.SetUpdateAvailable(status is { IsPending: true });
     }
 
-    private void ShowTrayMenu() => _trayMenu?.ShowNearCursor();
+    private void ShowTrayMenu()
+    {
+        if (_trayIcon is not null) _trayMenu?.ShowAtTrayIcon(_trayIcon.GetAnchorBounds());
+    }
 
     private void StartUpdateChecks()
     {
@@ -520,7 +523,13 @@ public partial class App : System.Windows.Application
         _mainWindow.Activate();
     }
 
-    private void ShowQuickView() => _quickPopup?.ShowNearCursor();
+    private void ShowQuickView()
+    {
+        if (_trayIcon is not null) _quickPopup?.ShowAtAnchor(_trayIcon.GetAnchorBounds());
+    }
+
+    private void ShowQuickViewNearCursor() => _quickPopup?.ShowAtAnchor(
+        new System.Drawing.Rectangle(System.Windows.Forms.Cursor.Position, System.Drawing.Size.Empty));
 
     private async Task ToggleWidgetAsync()
     {
