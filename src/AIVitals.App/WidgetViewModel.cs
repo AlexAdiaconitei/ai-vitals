@@ -106,6 +106,8 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
         // The reason leads: it is what explains a percentage that has stopped moving.
         var reason = UiLanguageCatalog.HealthDetail(language, healthDetail);
         DetailText = reason is null ? readings : $"{reason} · {readings}";
+        if (ProviderId == "claude-code")
+            DetailText += $"\n\n{UiLanguageCatalog.Get(language, "ClaudeQuotaRefreshHelp")}";
         OnPropertyChanged(nameof(BandCount));
         OnPropertyChanged(nameof(VerticalWidth));
         OnPropertyChanged(nameof(AccessibleName));

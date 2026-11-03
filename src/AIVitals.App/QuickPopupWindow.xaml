@@ -103,7 +103,16 @@
                     <Border Margin="0,10,0,0" Padding="14" CornerRadius="9" Background="{DynamicResource WidgetSurfaceBrush}" BorderBrush="{DynamicResource WarmBrush}" BorderThickness="1,1,1,2">
                         <StackPanel>
                             <Grid>
-                                <StackPanel Orientation="Horizontal"><local:SvgLogo Width="23" Height="23" Source="Assets/Providers/claude-ai.svg" Tint="{DynamicResource ClaudeBrandBrush}" /><StackPanel Margin="10,0,0,0"><TextBlock Text="Claude Code" FontSize="16" FontWeight="SemiBold" /><TextBlock Text="{Binding ClaudeHealthText}" FontSize="10" Foreground="{DynamicResource WarmBrush}" /></StackPanel></StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <local:SvgLogo Width="23" Height="23" Source="Assets/Providers/claude-ai.svg" Tint="{DynamicResource ClaudeBrandBrush}" />
+                                    <StackPanel Margin="10,0,0,0">
+                                        <TextBlock FontSize="16" FontWeight="SemiBold" AutomationProperties.HelpText="{DynamicResource ClaudeQuotaRefreshHelp}">
+                                            <TextBlock.ToolTip><ToolTip><TextBlock MaxWidth="340" TextWrapping="Wrap" Text="{DynamicResource ClaudeQuotaRefreshHelp}" /></ToolTip></TextBlock.ToolTip>
+                                            <Run Text="Claude Code" /><Run Text=" ⓘ" Foreground="{DynamicResource MutedTextBrush}" />
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding ClaudeHealthText}" FontSize="10" Foreground="{DynamicResource WarmBrush}" />
+                                    </StackPanel>
+                                </StackPanel>
                             </Grid>
                             <ItemsControl ItemsSource="{Binding ClaudeBands}" ItemTemplate="{StaticResource ClaudePopupBand}" />
                         </StackPanel>

@@ -6,6 +6,13 @@
              Foreground="{DynamicResource TextBrush}"
              FontFamily="Segoe UI Variable Text, Segoe UI"
              UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <UserControl.Resources>
+        <Style TargetType="ToolTip">
+            <Setter Property="ContentTemplate">
+                <Setter.Value><DataTemplate><TextBlock MaxWidth="340" Text="{Binding}" TextWrapping="Wrap" /></DataTemplate></Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
     <Border Margin="7" Padding="11,8,11,10" CornerRadius="15"
             Background="{DynamicResource WidgetGlassBrush}"
             BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
