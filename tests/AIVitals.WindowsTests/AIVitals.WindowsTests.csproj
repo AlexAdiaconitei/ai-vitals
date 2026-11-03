@@ -2,6 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net9.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
@@ -10,5 +11,6 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
     <Using Include="Xunit" />
     <ProjectReference Include="../../src/AIVitals.Platform.Windows/AIVitals.Platform.Windows.csproj" />
+    <ProjectReference Include="../../src/AIVitals.App/AIVitals.App.csproj" />
   </ItemGroup>
 </Project>

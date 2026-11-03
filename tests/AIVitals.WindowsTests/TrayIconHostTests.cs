@@ -9,6 +9,21 @@ namespace AIVitals.WindowsTests;
 public sealed class TrayIconHostTests
 {
     [Fact]
+    public void Update_badge_remains_visible_at_the_selected_tray_icon_size()
+    {
+        var create = typeof(TrayIconHost).GetMethod("CreateTrayIcon", BindingFlags.Static | BindingFlags.NonPublic)!;
+        using var plain = (System.Drawing.Icon)create.Invoke(null, [false])!;
+        using var badged = (System.Drawing.Icon)create.Invoke(null, [true])!;
+        using var plainImage = plain.ToBitmap();
+        using var badgedImage = badged.ToBitmap();
+        Assert.Equal(plainImage.Size, badgedImage.Size);
+        var x = badgedImage.Width * 24 / 32;
+        var y = badgedImage.Height * 24 / 32;
+        Assert.Equal(System.Drawing.Color.FromArgb(49, 214, 198).ToArgb(), badgedImage.GetPixel(x, y).ToArgb());
+        Assert.NotEqual(plainImage.GetPixel(x, y).ToArgb(), badgedImage.GetPixel(x, y).ToArgb());
+    }
+
+    [Fact]
     public void Left_click_opens_quick_view_without_waiting_for_double_click_timeout() => OnSta(() =>
     {
         SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());

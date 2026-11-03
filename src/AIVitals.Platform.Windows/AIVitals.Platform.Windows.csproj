@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="..\AIVitals.App\Assets\AppIcon.ico" LogicalName="AIVitals.Brand.AppIcon.ico" />
     <ProjectReference Include="..\AIVitals.Application\AIVitals.Application.csproj" />
   </ItemGroup>
 

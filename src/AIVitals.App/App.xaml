@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
     <Application.Resources>
+        <Uri x:Key="BrandSignatureSource" xmlns="clr-namespace:System;assembly=System.Runtime">pack://application:,,,/AIVitals.App;component/Assets/Brand/signature-on-dark.svg</Uri>
         <SolidColorBrush x:Key="CanvasBrush" Color="#07111F" />
         <SolidColorBrush x:Key="SidebarBrush" Color="#091524" />
         <SolidColorBrush x:Key="TopBarBrush" Color="#07101B" />

@@ -22,14 +22,16 @@ The application icon contains three open concentric rings designed for immediate
 
 | Ring | Dark-theme color | Visual meaning |
 | --- | --- | --- |
-| Outer | `#25DCCD` / `SignalBrush` | Application identity and positive state |
+| Outer | `#25DCCD` | Application identity |
 | Middle | `#3D8BFF` / `CodexBrush` | Codex |
-| Inner | `#FF8A4C` or `#FF9B2F` / `WarmBrush` | Claude and warm signal |
+| Inner | `#FF8A4C` | Claude |
 
 Rules:
 
 - start arcs at 12 o'clock and use rounded ends;
-- keep a visible dark track behind progress;
+- use the approved kit paths: normal radii 102/71/40, width 24 and gap 7 on a 256-unit canvas, with 88/74/60% arcs;
+- below 32 px use the small variant (radii 100/62/24, width 30); choose the supplied light/dark variant;
+- keep the track translucent: `#17293A` at 43% on light surfaces, white at 10% on dark surfaces;
 - do not add letters inside the application icon;
 - do not enclose the rings in a colored square;
 - for nested quotas, place the longest-duration window outside and the shortest inside;
@@ -40,7 +42,9 @@ Assets:
 - `src/AIVitals.App/Assets/AppIcon.svg`: master vector;
 - `src/AIVitals.App/Assets/AppIcon.png`: 256 px preview;
 - `src/AIVitals.App/Assets/AppIcon.ico`: Windows, taskbar, and executable icon;
-- `scripts/generate-app-icon.ps1`: generates the PNG and multi-resolution ICO (`16, 20, 24, 32, 40, 48, 64, 128, 256`).
+- `src/AIVitals.App/Assets/Brand/`: approved small, dark-background and signature SVGs;
+- `scripts/generate-app-icon.ps1 -KitDirectory <kit>`: imports the approved exports, including the multi-resolution ICO (`16, 20, 24, 32, 40, 48, 64, 128, 256`), without redrawing them;
+- [Branding guide](docs/branding/README.md): usage, provenance and IBM Plex license.
 
 ## 3. Color
 

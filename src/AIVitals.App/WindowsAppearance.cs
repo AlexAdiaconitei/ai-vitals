@@ -20,6 +20,11 @@ internal static class WindowsAppearance
 
         var highContrast = SystemParameters.HighContrast;
         var light = !highContrast && ResolveLightTheme(preferences.Theme);
+        var signature = light ? "color" : "on-dark";
+        if (highContrast)
+            signature = WpfSystemColors.WindowColor.R + WpfSystemColors.WindowColor.G + WpfSystemColors.WindowColor.B < 384
+                ? "white" : "black";
+        resources["BrandSignatureSource"] = new Uri($"pack://application:,,,/AIVitals.App;component/Assets/Brand/signature-{signature}.svg");
         if (highContrast)
         {
             Set(resources, "CanvasBrush", WpfSystemColors.WindowColor);

@@ -124,16 +124,15 @@ public sealed class TrayIconHost : IDisposable
 
     private static Icon CreateTrayIcon(bool updateAvailable)
     {
-        using var bitmap = new Bitmap(32, 32);
+        using var source = typeof(TrayIconHost).Assembly.GetManifestResourceStream("AIVitals.Brand.AppIcon.ico")
+            ?? throw new InvalidOperationException("The approved tray icon resource is missing.");
+        using var icon = new Icon(source, SystemInformation.SmallIconSize);
+        if (!updateAvailable) return (Icon)icon.Clone();
+
+        using var bitmap = icon.ToBitmap();
         using var graphics = Graphics.FromImage(bitmap);
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        graphics.Clear(Color.Transparent);
-        using var outer = RingPen(Color.FromArgb(49, 214, 198), 3.5f);
-        using var middle = RingPen(Color.FromArgb(61, 139, 255), 3.5f);
-        using var inner = RingPen(Color.FromArgb(255, 155, 47), 3.5f);
-        graphics.DrawArc(outer, 2.5f, 2.5f, 27, 27, -90, 304);
-        graphics.DrawArc(middle, 7.5f, 7.5f, 17, 17, -90, 266);
-        graphics.DrawArc(inner, 12.5f, 12.5f, 7, 7, -90, 226);
+        graphics.ScaleTransform(bitmap.Width / 32f, bitmap.Height / 32f);
         if (updateAvailable)
         {
             // The dark halo keeps the badge separate from the ring it sits on, whatever the taskbar colour.
@@ -146,12 +145,6 @@ public sealed class TrayIconHost : IDisposable
         try { return (Icon)Icon.FromHandle(handle).Clone(); }
         finally { DestroyIcon(handle); }
     }
-
-    private static Pen RingPen(Color color, float width) => new(color, width)
-    {
-        StartCap = LineCap.Round,
-        EndCap = LineCap.Round
-    };
 
     private static Bitmap CreateMenuIcon(TrayMenuIcon icon)
     {

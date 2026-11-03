@@ -52,3 +52,6 @@
 *.pdb   binary
 *.snk   binary
 *.db    binary
+
+# Preserve the supplied font license verbatim.
+docs/branding/IBM-Plex-OFL.txt -whitespace

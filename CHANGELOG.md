@@ -14,6 +14,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Switch History between five-hour and weekly account quotas for Codex and Claude Code. The graph and statistics follow the selected period and can display readings saved by earlier versions. Missing weekly readings stay empty instead of showing another quota or a zero.
 - Claude quota tooltips, widget tooltips and the Connections page explain how to restore updates by opening Claude Code in a terminal when its session expires. The guidance is available in English and Spanish and clarifies that Claude Desktop alone does not renew this connection.
 
+### Changed
+
+- Adopted the approved AI Vitals logo kit across the Windows app, tray, widget headers, About page, README and landing page. The brand now uses the same refined ring geometry throughout, with small-size and dark-background variants, the supplied multi-resolution Windows icon and a complete favicon set.
+
 ### Fixed
 
 - A left click on the tray icon opens quick status immediately, without waiting for the Windows double-click timeout. Double-click still opens the dashboard.

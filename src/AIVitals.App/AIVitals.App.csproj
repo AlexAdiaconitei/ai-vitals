@@ -30,8 +30,13 @@
   <ItemGroup>
     <None Remove="Assets\Providers\*.svg" />
     <None Remove="Assets\AppIcon.ico" />
+    <None Remove="Assets\AppIcon.svg" />
+    <None Remove="Assets\Brand\*.svg" />
     <Resource Include="Assets\Providers\*.svg" />
     <Resource Include="Assets\AppIcon.ico" />
+    <Resource Include="Assets\AppIcon.svg" />
+    <Resource Include="Assets\Brand\*.svg" />
+    <Content Include="..\..\docs\branding\IBM-Plex-OFL.txt" Link="licenses\IBM-Plex-OFL.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

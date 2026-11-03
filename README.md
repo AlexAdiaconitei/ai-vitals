@@ -1,8 +1,11 @@
 <div align="center">
 
-<img src="./src/AIVitals.App/Assets/AppIcon.png" alt="AI Vitals icon" width="96" height="96" />
-
-# AI Vitals
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/branding/ai-vitals-horizontal-on-dark.svg" />
+    <img src="./docs/branding/ai-vitals-horizontal-color.svg" alt="AI Vitals" width="340" height="120" />
+  </picture>
+</h1>
 
 **A private, local-first Windows companion for monitoring AI coding assistant usage.**
 
@@ -28,6 +31,8 @@ The application has no account system, cloud backend, or telemetry. Usage observ
 ## Screenshots
 
 AI Vitals has two widgets: a quota widget with three compact layouts, and an optional activity traffic light. For every quota layout below, the left image is an unedited capture of the real application window; the right image places that same capture over an AI-generated, privacy-safe cartoon editor to demonstrate its on-screen footprint. Every capture on this page comes from the running application.
+
+Some captures predate the logo refresh in 0.4.0. The header above and the [branding assets](docs/branding/README.md) show the current approved identity.
 
 ### Activity rings
 
@@ -272,6 +277,7 @@ The AI Vitals codebase was created with AI assistance through **Codex, powered b
 
 - [Changelog](CHANGELOG.md)
 - [Design system](DESIGN.md)
+- [Logo assets and branding](docs/branding/README.md)
 - [Provider adapter guide](docs/future-adapters.md)
 - [Codex continuation architecture verification](docs/codex-resume-architecture-audit.md)
 - [Windows quality matrix](docs/quality-matrix.md)

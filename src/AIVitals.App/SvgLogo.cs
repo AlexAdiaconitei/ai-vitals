@@ -10,11 +10,12 @@ using Size = System.Windows.Size;
 
 namespace AIVitals.App;
 
+internal sealed record SvgLogoLayer(Geometry Geometry, Brush Fill, double Opacity);
+internal sealed record SvgLogoSource(Rect ViewBox, IReadOnlyList<SvgLogoLayer> Layers);
+
 public sealed class SvgLogo : FrameworkElement
 {
-    private Geometry? _geometry;
-    private Rect _viewBox = new(0, 0, 24, 24);
-    private Brush? _sourceBrush;
+    private SvgLogoSource? _source;
 
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(
         nameof(Source), typeof(Uri), typeof(SvgLogo),
@@ -34,58 +35,64 @@ public sealed class SvgLogo : FrameworkElement
     protected override void OnRender(DrawingContext drawingContext)
     {
         base.OnRender(drawingContext);
-        if (_geometry is null || ActualWidth <= 0 || ActualHeight <= 0) return;
+        if (_source is not null) DrawSource(drawingContext, _source, ActualWidth, ActualHeight, _ => Tint);
+    }
 
-        var scale = Math.Min(ActualWidth / _viewBox.Width, ActualHeight / _viewBox.Height);
-        var x = (ActualWidth - _viewBox.Width * scale) / 2 - _viewBox.X * scale;
-        var y = (ActualHeight - _viewBox.Height * scale) / 2 - _viewBox.Y * scale;
-        var matrix = new Matrix(scale, 0, 0, scale, x, y);
-        drawingContext.PushTransform(new MatrixTransform(matrix));
-        drawingContext.DrawGeometry(Tint ?? _sourceBrush ?? Brushes.White, null, _geometry);
-        drawingContext.Pop();
+    internal static void DrawSource(DrawingContext context, SvgLogoSource source, double width, double height,
+        Func<int, Brush?>? overrideBrush = null)
+    {
+        if (width <= 0 || height <= 0) return;
+        var box = source.ViewBox;
+        var scale = Math.Min(width / box.Width, height / box.Height);
+        var x = (width - box.Width * scale) / 2 - box.X * scale;
+        var y = (height - box.Height * scale) / 2 - box.Y * scale;
+        context.PushTransform(new MatrixTransform(new Matrix(scale, 0, 0, scale, x, y)));
+        for (var index = 0; index < source.Layers.Count; index++)
+        {
+            var layer = source.Layers[index];
+            context.PushOpacity(layer.Opacity);
+            context.DrawGeometry(overrideBrush?.Invoke(index) ?? layer.Fill, null, layer.Geometry);
+            context.Pop();
+        }
+        context.Pop();
     }
 
     private static void OnSourceChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs eventArgs)
     {
         var logo = (SvgLogo)dependencyObject;
-        logo.LoadSource();
-        logo.InvalidateVisual();
+        logo._source = logo.Source is { } source ? ReadSource(source) : null;
     }
 
-    private void LoadSource()
+    internal static SvgLogoSource? ReadSource(Uri source)
     {
-        _geometry = null;
-        if (Source is null) return;
-        var resource = System.Windows.Application.GetResourceStream(Source);
-        if (resource is null) return;
-
+        var resource = System.Windows.Application.GetResourceStream(source);
+        if (resource is null) return null;
         using var stream = resource.Stream;
-        var document = XDocument.Load(stream);
-        var root = document.Root;
-        var path = root?.Descendants().FirstOrDefault(element => element.Name.LocalName == "path");
-        var data = path?.Attribute("d")?.Value;
-        if (string.IsNullOrWhiteSpace(data)) return;
+        var root = XDocument.Load(stream).Root;
+        if (root is null) return null;
 
-        var parsed = Geometry.Parse(data);
-        var fillRule = path?.Attribute("fill-rule")?.Value ?? root?.Attribute("fill-rule")?.Value;
-        if (parsed is PathGeometry pathGeometry &&
-            string.Equals(fillRule, "evenodd", StringComparison.OrdinalIgnoreCase))
-            pathGeometry.FillRule = FillRule.EvenOdd;
-        parsed.Freeze();
-        _geometry = parsed;
-
-        var viewBox = root?.Attribute("viewBox")?.Value?.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (viewBox is { Length: 4 } && viewBox.Select(value => double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _)).All(valid => valid))
-            _viewBox = new Rect(viewBox.Select(value => double.Parse(value, CultureInfo.InvariantCulture)).ToArray()[0],
-                double.Parse(viewBox[1], CultureInfo.InvariantCulture),
-                double.Parse(viewBox[2], CultureInfo.InvariantCulture),
-                double.Parse(viewBox[3], CultureInfo.InvariantCulture));
-
-        var fill = path?.Attribute("fill")?.Value ?? root?.Attribute("fill")?.Value;
-        if (!string.IsNullOrWhiteSpace(fill) && fill != "none")
+        var viewBox = Rect.Parse(root.Attribute("viewBox")?.Value ?? "0 0 24 24");
+        var layers = new List<SvgLogoLayer>();
+        foreach (var path in root.Descendants().Where(element => element.Name.LocalName == "path"))
         {
-            try { _sourceBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(fill)); }
-            catch (FormatException) { _sourceBrush = null; }
+            var data = path.Attribute("d")?.Value;
+            var fill = path.Attribute("fill")?.Value ?? root.Attribute("fill")?.Value ?? "black";
+            if (string.IsNullOrWhiteSpace(data) || fill == "none") continue;
+            var geometry = PathGeometry.CreateFromGeometry(Geometry.Parse(data));
+            geometry.FillRule = (path.Attribute("fill-rule")?.Value ?? root.Attribute("fill-rule")?.Value) == "evenodd"
+                ? FillRule.EvenOdd : FillRule.Nonzero;
+            geometry.Freeze();
+            Brush brush;
+            try { brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(fill)); }
+            catch (FormatException) { brush = Brushes.Black; }
+            if (brush.CanFreeze) brush.Freeze();
+            var opacity = ReadOpacity(path, "fill-opacity") * ReadOpacity(path, "opacity") * ReadOpacity(root, "opacity");
+            layers.Add(new SvgLogoLayer(geometry, brush, opacity));
         }
+        return new SvgLogoSource(viewBox, layers);
     }
+
+    private static double ReadOpacity(XElement element, string name) =>
+        double.TryParse(element.Attribute(name)?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var opacity)
+            && double.IsFinite(opacity) ? Math.Clamp(opacity, 0, 1) : 1;
 }
