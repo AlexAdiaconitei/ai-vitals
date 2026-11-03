@@ -15,6 +15,13 @@ The site is then served at `https://alexadiaconitei.github.io/ai-vitals/`.
 | `assets/css/site.css` | Tokens and layout, mirroring `DESIGN.md` (dark theme) |
 | `assets/js/site.js` | English/Spanish dictionary, widget and screen switchers, ring meter, lightbox, copy buttons |
 | `assets/img/` | Real application captures copied from `docs/images/`, app icon and brand SVGs |
+| `assets/brand/` | Approved horizontal wordmark, favicons, touch/PWA icons, manifest and IBM Plex license |
+
+## Branding
+
+The AI Vitals kit approved on 18 October 2026 supplies the horizontal header logo, normal symbol and small symbol used below 32 px. The dark variants preserve the kit's translucent tracks and refined ring geometry. The wordmark uses outlined IBM Plex Sans; its SIL Open Font License is included in `assets/brand/IBM-Plex-OFL.txt`.
+
+The favicon, Apple Touch and PWA assets come from the same kit. Manifest icon paths are relative to the manifest, and `start_url`/`scope` resolve to the project root, so they work under the `/ai-vitals/` GitHub Pages base path as well as in local previews. Historical application captures may predate the 0.4.0 branding refresh.
 
 ## Release data
 

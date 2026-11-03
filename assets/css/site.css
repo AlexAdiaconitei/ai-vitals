@@ -101,7 +101,7 @@ a { color: inherit; }
   border-bottom: 1px solid var(--line);
 }
 .topbar__brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.topbar__name { font-weight: 600; font-size: 16px; letter-spacing: .1px; white-space: nowrap; }
+.topbar__logo { width: 125px; height: 44px; flex: 0 0 auto; }
 .topbar__actions { display: flex; align-items: center; gap: 8px; }
 
 @media (max-width: 620px) {

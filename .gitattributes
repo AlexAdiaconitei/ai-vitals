@@ -1,6 +1,9 @@
 # Store every text file with LF in the repository.
 * text=auto
 
+# Preserve the supplied font license verbatim.
+assets/brand/IBM-Plex-OFL.txt -whitespace
+
 # Files served verbatim by GitHub Pages: keep LF in the working tree too,
 # so what is edited locally is byte-identical to what is published.
 *.html   text eol=lf

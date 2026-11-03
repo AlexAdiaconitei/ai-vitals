@@ -6,7 +6,10 @@
 <title>AI Vitals — local-first quota monitor for Codex and Claude Code</title>
 <meta name="description" content="AI Vitals is a Windows tray app that reads Codex and Claude Code usage from your own machine and shows it in an always-on-top widget, a quick popup, and a full dashboard. No account, no backend, no telemetry." />
 <meta name="theme-color" content="#07111F" />
-<link rel="icon" href="assets/img/app-icon.png" type="image/png" />
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="assets/brand/favicon.ico" sizes="16x16 32x32 48x48" />
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" sizes="180x180" />
+<link rel="manifest" href="assets/brand/site.webmanifest" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://alexadiaconitei.github.io/ai-vitals/" />
 <meta property="og:title" content="AI Vitals — local-first quota monitor for Codex and Claude Code" />
@@ -25,8 +28,7 @@
 <!-- ── app chrome: top bar ───────────────────────────────────────────── -->
 <header class="topbar">
   <div class="topbar__brand">
-    <img class="topbar__icon" src="assets/img/app-icon.svg" alt="" width="26" height="26" />
-    <span class="topbar__name">AI Vitals</span>
+    <img class="topbar__logo" src="assets/brand/ai-vitals-horizontal-on-dark.svg" alt="AI Vitals" width="125" height="44" />
     <span class="chip chip--teal">LOCAL</span>
     <span class="chip chip--line mono" data-i18n="topbar.version" data-i18n-live="topbar.version.live">latest</span>
   </div>
@@ -74,7 +76,7 @@
            already states this reading in text. -->
       <div class="mini" aria-hidden="true">
         <div class="mini__head">
-          <img src="assets/img/app-icon.svg" alt="" width="14" height="14" />
+          <img src="assets/img/app-icon-small.svg" alt="" width="14" height="14" />
           <span class="mini__title">AI Vitals</span>
           <svg class="mini__glyph" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
         </div>
@@ -158,7 +160,7 @@
       <div class="hero__panel">
         <div class="panel" role="group" data-i18n-label="hero.panel.label" aria-label="Sample reading: Codex and Claude Code quota windows">
           <div class="panel__head">
-            <img src="assets/img/app-icon.svg" alt="" width="16" height="16" />
+            <img src="assets/img/app-icon-small.svg" alt="" width="16" height="16" />
             <span class="panel__name">AI Vitals</span>
           </div>
 
