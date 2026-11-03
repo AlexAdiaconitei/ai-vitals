@@ -130,7 +130,7 @@ The right-click menu carries one tab per widget. The traffic-light tab appears o
 - **Three widget layouts**: activity rings, horizontal bars, and vertical bars.
 - **Optional activity traffic light** for Claude Code and Codex, implemented natively in C# as a second independent widget: one light per agent session, the running turn timed under each, and a carousel past four sessions.
 - **Tray-first workflow** with quick status, dashboard access, and widget controls.
-- **Usage history** with provider and date filters, backed by SQLite.
+- **Usage history** with provider and date filters and a five-hour/weekly quota selector for charts and statistics, backed by SQLite.
 - **CSV and JSON export** for the exact data currently in view.
 - **Automatic freshness handling** for active, delayed, stale, and expired observations.
 - **English and Spanish UI**, light/dark/system themes, and Windows high-contrast support.

@@ -326,7 +326,14 @@ public partial class MainWindow : Window
         var provider = (ProviderFilter.SelectedItem as ComboBoxItem)?.Tag?.ToString();
         var rangeText = (RangeFilter.SelectedItem as ComboBoxItem)?.Tag?.ToString();
         var days = int.TryParse(rangeText, out var parsed) && parsed > 0 ? parsed : (int?)null;
-        await _viewModel.RefreshHistoryAsync(provider, days);
+        var period = (QuotaPeriodFilter.SelectedItem as ComboBoxItem)?.Tag?.ToString() == "Weekly"
+            ? QuotaPeriod.Weekly : QuotaPeriod.FiveHours;
+        await _viewModel.RefreshHistoryAsync(provider, days, period);
+    }
+
+    private async void OnQuotaPeriodChanged(object sender, SelectionChangedEventArgs eventArgs)
+    {
+        if (IsLoaded) await RefreshHistoryAsync();
     }
 
     private async Task ExportAsync(bool json)

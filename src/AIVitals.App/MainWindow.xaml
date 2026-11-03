@@ -611,12 +611,18 @@
 
                         <Border Grid.Row="4" Style="{StaticResource DashboardCard}">
                             <Grid>
-                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                                 <Grid>
-                                    <StackPanel Orientation="Horizontal"><Rectangle Width="4" Height="17" RadiusX="2" RadiusY="2" Fill="{DynamicResource SignalBrush}" /><TextBlock Margin="9,0,0,0" Text="{Binding HistoryTrendTitle}" FontSize="14" FontWeight="SemiBold" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Rectangle Width="4" Height="17" RadiusX="2" RadiusY="2" Fill="{DynamicResource SignalBrush}" /><TextBlock Margin="9,0,0,0" Text="{Binding HistoryTrendTitle}" FontSize="14" FontWeight="SemiBold" /></StackPanel>
+                                    <ComboBox x:Name="QuotaPeriodFilter" HorizontalAlignment="Right" Width="150" SelectedIndex="0" SelectionChanged="OnQuotaPeriodChanged" AutomationProperties.Name="{DynamicResource QuotaPeriodFilterAccessibleName}">
+                                        <ComboBoxItem Content="{DynamicResource HistoryFiveHourQuota}" Tag="FiveHours" />
+                                        <ComboBoxItem Content="{DynamicResource HistoryWeeklyQuota}" Tag="Weekly" />
+                                    </ComboBox>
+                                </Grid>
+                                <Grid Grid.Row="1" Margin="0,8,0,0">
                                     <StackPanel HorizontalAlignment="Right" Orientation="Horizontal"><Rectangle Width="8" Height="8" RadiusX="2" RadiusY="2" Fill="{DynamicResource CodexBrush}" /><TextBlock Margin="5,0,12,0" Text="Codex" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" /><Rectangle Width="8" Height="8" RadiusX="2" RadiusY="2" Fill="{DynamicResource WarmBrush}" /><TextBlock Margin="5,0,0,0" Text="Claude Code" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel>
                                 </Grid>
-                                <local:UsageActivityChart Grid.Row="1" Margin="0,12,0,0" ItemsSource="{Binding Activity}" CodexBrush="{DynamicResource CodexBrush}" ClaudeBrush="{DynamicResource WarmBrush}" GridBrush="{DynamicResource LineBrush}" LabelBrush="{DynamicResource MutedTextBrush}" EmptyText="{DynamicResource HistoryEmptyShort}" />
+                                <local:UsageActivityChart Grid.Row="2" Margin="0,12,0,0" ItemsSource="{Binding Activity}" CodexBrush="{DynamicResource CodexBrush}" ClaudeBrush="{DynamicResource WarmBrush}" GridBrush="{DynamicResource LineBrush}" LabelBrush="{DynamicResource MutedTextBrush}" EmptyText="{DynamicResource HistoryEmptyShort}" />
                             </Grid>
                         </Border>
 

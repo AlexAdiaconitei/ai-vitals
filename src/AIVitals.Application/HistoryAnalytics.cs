@@ -32,7 +32,8 @@ public static class HistoryAnalytics
 {
     public static HistoryAnalyticsSnapshot Build(
         IEnumerable<UsageObservation> observations,
-        TimeSpan bucketSize)
+        TimeSpan bucketSize,
+        QuotaPeriod period = QuotaPeriod.FiveHours)
     {
         if (bucketSize <= TimeSpan.Zero)
             throw new ArgumentOutOfRangeException(nameof(bucketSize));
@@ -50,13 +51,17 @@ public static class HistoryAnalytics
             })
             .Select(group =>
             {
-                var observedAt = group.Max(item => item.ObservedAtUtc);
-                var bands = QuotaBandProjection.Project(group, observedAt);
-                var primary = bands.FirstOrDefault(item => item.Kind == QuotaBandKind.Immediate && item.IsActive)
-                    ?? bands.FirstOrDefault(item => item.IsActive);
+                // Evaluate at the reading's own instant: a later bucket sample may be after its reset.
+                var primary = group
+                    .SelectMany(item => QuotaBandProjection.Project([item], item.ObservedAtUtc))
+                    .Where(item => item.Period == period && item.IsActive &&
+                        QuotaSourceMetadata.Variant(item.Observation.Source) is null)
+                    .OrderByDescending(item => item.Observation.ObservedAtUtc)
+                    .ThenByDescending(item => item.Observation.Source.Contains(":oauth:", StringComparison.OrdinalIgnoreCase))
+                    .FirstOrDefault();
                 return primary is null
                     ? null
-                    : new HistoryTrendPoint(group.Key.ProviderId, observedAt, (double)primary.UsedPercentage);
+                    : new HistoryTrendPoint(group.Key.ProviderId, primary.Observation.ObservedAtUtc, (double)primary.UsedPercentage);
             })
             .OfType<HistoryTrendPoint>()
             .OrderBy(item => item.ObservedAtUtc)

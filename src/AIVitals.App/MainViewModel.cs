@@ -56,6 +56,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly TimeProvider _timeProvider;
     private readonly DispatcherTimer _freshnessTimer;
     private ObservationQuery _activeHistoryQuery = new(Limit: 10_000);
+    private QuotaPeriod _historyPeriod = QuotaPeriod.FiveHours;
+    private int _historyRefreshVersion;
     private string _codexUsageText = "—";
     private double _codexUsageValue;
     private string _codexObservedText = string.Empty;
@@ -141,14 +143,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public WidgetPreferences WidgetPreferences => _monitor.State.Preferences.EffectiveWidget;
     public AppPreferences Preferences => _monitor.State.Preferences;
 
-    public async Task RefreshHistoryAsync(string? providerId, int? lastDays)
+    public async Task RefreshHistoryAsync(string? providerId, int? lastDays, QuotaPeriod? period = null)
     {
+        var refreshVersion = ++_historyRefreshVersion;
+        if (period is { } selectedPeriod) _historyPeriod = selectedPeriod;
         Apply(_monitor.State);
         _activeHistoryQuery = new ObservationQuery(
             FromUtc: lastDays is > 0 ? DateTimeOffset.UtcNow.AddDays(-lastDays.Value) : null,
             ProviderId: providerId,
             Limit: 10_000);
         var observations = await _monitor.QueryObservationsAsync(_activeHistoryQuery);
+        if (refreshVersion != _historyRefreshVersion) return;
         History.Clear();
         Activity.Clear();
         ProviderMetrics.Clear();
@@ -156,7 +161,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             History.Add(ToHistoryRow(observation, _monitor.State.Preferences.Language));
         var language = _monitor.State.Preferences.Language;
         var bucket = BucketSize(lastDays);
-        var analytics = HistoryAnalytics.Build(observations, bucket);
+        var analytics = HistoryAnalytics.Build(observations, bucket, _historyPeriod);
         foreach (var point in analytics.Points)
             Activity.Add(new ActivityPointViewModel(point.ProviderId, point.ObservedAtUtc, point.Value));
         foreach (var provider in analytics.Providers)
@@ -172,7 +177,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         HistoryProviderCount = analytics.ProviderCount.ToString("N0", Culture(language));
         HistorySnapshotCount = string.Format(Culture(language), T(language, "HistorySnapshots"), analytics.SnapshotCount);
-        HistoryAverage = $"{analytics.AverageUsage:0.#}%";
+        HistoryAverage = analytics.SnapshotCount == 0 ? "—" : $"{analytics.AverageUsage:0.#}%";
         HistoryPeakProvider = ProviderName(analytics.PeakProviderId);
         HistoryPeakValue = analytics.PeakProviderId is null
             ? T(language, "HistoryNoData")
@@ -181,12 +186,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
         HistoryCurrentValue = analytics.CurrentProviderId is null
             ? T(language, "HistoryNoData")
             : string.Format(Culture(language), T(language, "HistoryCurrentValue"), analytics.CurrentUsage);
-        HistoryVolatility = string.Format(Culture(language), T(language, "HistoryVolatilityValue"), analytics.AverageVolatility);
+        HistoryVolatility = analytics.SnapshotCount == 0 ? "—"
+            : string.Format(Culture(language), T(language, "HistoryVolatilityValue"), analytics.AverageVolatility);
         HistoryTrendTitle = string.Format(
             Culture(language),
             T(language, "HistoryTrendTitle"),
             RangeLabel(lastDays, language),
-            BucketLabel(bucket));
+            BucketLabel(bucket),
+            T(language, _historyPeriod == QuotaPeriod.Weekly ? "HistoryWeeklyQuota" : "HistoryFiveHourQuota"));
         HistoryStatus = observations.Count == 0
             ? T(language, "HistoryEmpty")
             : string.Format(Culture(language), T(language, "HistoryCount"), observations.Count);
