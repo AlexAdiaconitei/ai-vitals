@@ -5,7 +5,20 @@ All notable changes to AI Vitals are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## [Unreleased]
+
+## [0.4.0] - 2026-11-03
+
+### Added
+
+- Switch History between five-hour and weekly account quotas for Codex and Claude Code. The graph and statistics follow the selected period and can display readings saved by earlier versions. Missing weekly readings stay empty instead of showing another quota or a zero.
+- Claude quota tooltips, widget tooltips and the Connections page explain how to restore updates by opening Claude Code in a terminal when its session expires. The guidance is available in English and Spanish and clarifies that Claude Desktop alone does not renew this connection.
+
+### Fixed
+
+- A left click on the tray icon opens quick status immediately, without waiting for the Windows double-click timeout. Double-click still opens the dashboard.
+- Quick status and the tray menu open beside the tray icon, so moving the pointer after clicking no longer makes them appear elsewhere. Both stay within the icon's monitor work area.
+- History uses the latest reading in each time bucket, so lower readings after a quota reset or correction are preserved.
 
 ## 0.3.3 - 2026-10-12
 

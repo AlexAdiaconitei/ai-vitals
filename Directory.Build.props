@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
-    <!-- Release builds override this from the git tag; local builds stay recognisable as such. -->
-    <Version>0.0.0-dev</Version>
+    <!-- Shared release version; packaging supplies the matching git tag version. -->
+    <Version>0.4.0</Version>
   </PropertyGroup>
 </Project>
