@@ -174,6 +174,8 @@ Get-FileHash .\AIVitalsApp-win-x64-Setup.exe -Algorithm SHA256
 
 AI Vitals checks the published releases when it starts and once a day afterwards, downloads a new version in the background, and installs nothing until you choose **Install and restart** from the About section or the tray menu. Automatic checking can be turned off in **About**, where a manual check is always available. Pre-releases are never offered to stable installations.
 
+Versions through 0.4.0 can report `403 (rate limit exceeded)` when the shared IP quota for GitHub's anonymous API is exhausted. Wait for the quota to reset, or run the latest installer for your architecture over the existing installation to update immediately. There is no need to uninstall; local history and settings are preserved. Starting with 0.4.1, the updater reads the public release files directly, removing that API dependency.
+
 ### Uninstall
 
 Uninstall AI Vitals from **Settings → Apps → Installed apps**. Uninstalling restores the Claude Code `statusLine`, removes activity hooks installed by AI Vitals from Claude Code and Codex, and removes the startup entry. Local usage history and settings are kept in `%LOCALAPPDATA%\AIVitals`; delete that folder to remove them, or use **Privacy → Delete all data** before uninstalling.

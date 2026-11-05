@@ -7,6 +7,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Fixed
+
+- Update checks and package downloads use the public files of the latest stable GitHub release directly. A shared IP exhausting GitHub's anonymous API quota no longer blocks the updater with `403 (rate limit exceeded)`. The x64 and ARM64 channels remain separate.
+
 ## [0.4.0] - 2026-11-03
 
 ### Added

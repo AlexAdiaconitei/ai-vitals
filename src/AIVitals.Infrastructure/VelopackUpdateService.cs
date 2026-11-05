@@ -23,7 +23,7 @@ public sealed class VelopackUpdateService : IAppUpdateService
     {
         var resolvedChannel = channel ?? ChannelForCurrentArchitecture();
         _manager = new UpdateManager(
-            new GithubSource(repositoryUrl ?? RepositoryUrl, null, prerelease: false),
+            CreateUpdateSource(repositoryUrl ?? RepositoryUrl),
             new UpdateOptions { ExplicitChannel = resolvedChannel });
 
         var installedVersion = _manager.CurrentVersion?.ToString() ?? EntryAssemblyVersion();
@@ -38,6 +38,10 @@ public sealed class VelopackUpdateService : IAppUpdateService
     }
 
     public AppUpdateStatus Status => _status;
+
+    internal static IUpdateSource CreateUpdateSource(string repositoryUrl, IFileDownloader? downloader = null) =>
+        // Public release assets do not consume GitHub's shared, unauthenticated API quota.
+        new SimpleWebSource($"{repositoryUrl.TrimEnd('/')}/releases/latest/download", downloader);
 
     public event EventHandler<AppUpdateStatus>? StatusChanged;
 
