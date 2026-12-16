@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:AIVitals.App"
-        Title="AI Vitals" Width="344" Height="458"
+        Title="AI Vitals" Width="344" Height="498"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" Topmost="True" Foreground="{DynamicResource TextBrush}"
         FontFamily="Segoe UI Variable Text, Segoe UI" PreviewKeyDown="OnPreviewKeyDown">
@@ -35,7 +35,7 @@
             </Setter>
         </Style>
         <Style x:Key="IconAction" TargetType="Button" BasedOn="{StaticResource MenuButton}">
-            <Setter Property="Width" Value="52" />
+            <Setter Property="Width" Value="44" />
             <Setter Property="Height" Value="46" />
             <Setter Property="Padding" Value="0" />
         </Style>
@@ -86,12 +86,13 @@
 
                 <StackPanel x:Name="UsageTabPanel">
                     <TextBlock Margin="0,9,0,5" Text="{DynamicResource TrayWidgetActions}" FontFamily="Cascadia Mono, Consolas" FontSize="9" Foreground="{DynamicResource MutedTextBrush}" />
-                    <UniformGrid Rows="1" Columns="5">
-                        <Button x:Name="ToggleWidgetButton" Margin="0,0,4,0" Style="{StaticResource IconAction}" Click="OnToggleWidget" ToolTip="{DynamicResource TrayToggleWidget}"><local:WidgetGlyph x:Name="WidgetVisibilityGlyph" Width="18" Height="18" StrokeBrush="{DynamicResource MutedTextBrush}" /></Button>
-                        <Button x:Name="LockButton" Margin="2,0" Style="{StaticResource IconAction}" Click="OnToggleLock" ToolTip="{DynamicResource TrayLock}"><local:WidgetGlyph x:Name="WidgetLockGlyph" Width="18" Height="18" StrokeBrush="{DynamicResource MutedTextBrush}" /></Button>
-                        <Button x:Name="ClickThroughButton" Margin="2,0" Style="{StaticResource IconAction}" Click="OnToggleClickThrough" ToolTip="{DynamicResource TrayClickThrough}"><local:WidgetGlyph x:Name="WidgetClickThroughGlyph" Width="18" Height="18" StrokeBrush="{DynamicResource MutedTextBrush}" /></Button>
-                        <Button Margin="2,0" Style="{StaticResource IconAction}" Click="OnRecover" ToolTip="{DynamicResource TrayRecover}"><TextBlock Style="{StaticResource FluentIcon}" FontSize="16" Text="&#xE72C;" /></Button>
-                        <Button Margin="4,0,0,0" Style="{StaticResource IconAction}" Click="OnMoveHere" ToolTip="{DynamicResource TrayMoveWidgetHere}"><TextBlock Style="{StaticResource FluentIcon}" FontSize="16" Text="&#xE7C2;" /></Button>
+                    <UniformGrid Rows="1" Columns="6">
+                        <Button x:Name="ToggleWidgetButton" Margin="0,0,2,0" Style="{StaticResource IconAction}" Click="OnToggleWidget" ToolTip="{DynamicResource TrayToggleWidget}" AutomationProperties.Name="{DynamicResource TrayToggleWidget}"><local:WidgetGlyph x:Name="WidgetVisibilityGlyph" Width="18" Height="18" StrokeBrush="{DynamicResource MutedTextBrush}" /></Button>
+                        <Button x:Name="LockButton" Margin="2,0" Style="{StaticResource IconAction}" Click="OnToggleLock" ToolTip="{DynamicResource TrayLock}" AutomationProperties.Name="{DynamicResource TrayLock}"><local:WidgetGlyph x:Name="WidgetLockGlyph" Width="18" Height="18" StrokeBrush="{DynamicResource MutedTextBrush}" /></Button>
+                        <Button x:Name="AutoHideButton" Margin="2,0" Style="{StaticResource IconAction}" Click="OnToggleAutoHide" ToolTip="{DynamicResource TrayAutoHide}" AutomationProperties.Name="{DynamicResource TrayAutoHide}"><local:WidgetGlyph x:Name="WidgetAutoHideGlyph" Width="18" Height="18" StrokeBrush="{DynamicResource MutedTextBrush}" /></Button>
+                        <Button x:Name="ClickThroughButton" Margin="2,0" Style="{StaticResource IconAction}" Click="OnToggleClickThrough" ToolTip="{DynamicResource TrayClickThrough}" AutomationProperties.Name="{DynamicResource TrayClickThrough}"><local:WidgetGlyph x:Name="WidgetClickThroughGlyph" Width="18" Height="18" StrokeBrush="{DynamicResource MutedTextBrush}" /></Button>
+                        <Button Margin="2,0" Style="{StaticResource IconAction}" Click="OnRecover" ToolTip="{DynamicResource TrayRecover}" AutomationProperties.Name="{DynamicResource TrayRecover}"><TextBlock Style="{StaticResource FluentIcon}" FontSize="16" Text="&#xE72C;" /></Button>
+                        <Button Margin="2,0,0,0" Style="{StaticResource IconAction}" Click="OnMoveHere" ToolTip="{DynamicResource TrayMoveWidgetHere}" AutomationProperties.Name="{DynamicResource TrayMoveWidgetHere}"><TextBlock Style="{StaticResource FluentIcon}" FontSize="16" Text="&#xE7C2;" /></Button>
                     </UniformGrid>
 
                     <TextBlock Margin="0,12,0,5" Text="{DynamicResource TrayWidgetLayout}" FontFamily="Cascadia Mono, Consolas" FontSize="9" Foreground="{DynamicResource MutedTextBrush}" />
@@ -100,20 +101,25 @@
                         <Button x:Name="HorizontalButton" Margin="2,0" Style="{StaticResource Segment}" Click="OnHorizontal"><StackPanel Orientation="Horizontal"><local:WidgetGlyph Width="15" Height="15" Kind="HorizontalBars" StrokeBrush="{DynamicResource MutedTextBrush}" /><TextBlock Margin="6,0,0,0" Text="{DynamicResource HorizontalShort}" /></StackPanel></Button>
                         <Button x:Name="VerticalButton" Margin="3,0,0,0" Style="{StaticResource Segment}" Click="OnVertical"><StackPanel Orientation="Horizontal"><local:WidgetGlyph Width="15" Height="15" Kind="VerticalBars" StrokeBrush="{DynamicResource MutedTextBrush}" /><TextBlock Margin="6,0,0,0" Text="{DynamicResource VerticalShort}" /></StackPanel></Button>
                     </UniformGrid>
+                    <UniformGrid Margin="0,5,0,0" Rows="1" Columns="2">
+                        <Button x:Name="CompactHorizontalButton" Margin="0,0,3,0" Style="{StaticResource Segment}" Click="OnCompactHorizontal"><StackPanel Orientation="Horizontal"><local:WidgetGlyph Width="15" Height="15" Kind="CompactHorizontal" StrokeBrush="{DynamicResource MutedTextBrush}" /><TextBlock Margin="6,0,0,0" Text="{DynamicResource CompactHorizontalShort}" /></StackPanel></Button>
+                        <Button x:Name="CompactVerticalButton" Margin="3,0,0,0" Style="{StaticResource Segment}" Click="OnCompactVertical"><StackPanel Orientation="Horizontal"><local:WidgetGlyph Width="15" Height="15" Kind="CompactVertical" StrokeBrush="{DynamicResource MutedTextBrush}" /><TextBlock Margin="6,0,0,0" Text="{DynamicResource CompactVerticalShort}" /></StackPanel></Button>
+                    </UniformGrid>
                 </StackPanel>
 
                 <StackPanel x:Name="ActivityTabPanel" Visibility="Collapsed">
                     <TextBlock Margin="0,9,0,5" Text="{DynamicResource TrayWidgetActions}" FontFamily="Cascadia Mono, Consolas" FontSize="9" Foreground="{DynamicResource MutedTextBrush}" />
-                    <UniformGrid Rows="1" Columns="5">
-                        <Button x:Name="ToggleActivityButton" Margin="0,0,4,0" Style="{StaticResource IconAction}" Click="OnToggleActivityWidget" ToolTip="{DynamicResource TrayToggleActivityWidget}"><local:WidgetGlyph x:Name="ActivityVisibilityGlyph" Width="18" Height="18" StrokeBrush="{DynamicResource MutedTextBrush}" /></Button>
-                        <Button x:Name="ActivityLockButton" Margin="2,0" Style="{StaticResource IconAction}" Click="OnToggleActivityLock" ToolTip="{DynamicResource TrayActivityLock}"><local:WidgetGlyph x:Name="ActivityLockGlyph" Width="18" Height="18" StrokeBrush="{DynamicResource MutedTextBrush}" /></Button>
-                        <Button x:Name="ActivityClickThroughButton" Margin="2,0" Style="{StaticResource IconAction}" Click="OnToggleActivityClickThrough" ToolTip="{DynamicResource TrayActivityClickThrough}"><local:WidgetGlyph x:Name="ActivityClickThroughGlyph" Width="18" Height="18" StrokeBrush="{DynamicResource MutedTextBrush}" /></Button>
-                        <Button Margin="2,0" Style="{StaticResource IconAction}" Click="OnRecoverActivity" ToolTip="{DynamicResource TrayActivityRecover}"><TextBlock Style="{StaticResource FluentIcon}" FontSize="16" Text="&#xE72C;" /></Button>
-                        <Button Margin="4,0,0,0" Style="{StaticResource IconAction}" Click="OnSettings" ToolTip="{DynamicResource TraySettings}"><TextBlock Style="{StaticResource FluentIcon}" FontSize="16" Text="&#xE713;" /></Button>
+                    <UniformGrid Rows="1" Columns="6">
+                        <Button x:Name="ToggleActivityButton" Margin="0,0,2,0" Style="{StaticResource IconAction}" Click="OnToggleActivityWidget" ToolTip="{DynamicResource TrayToggleActivityWidget}" AutomationProperties.Name="{DynamicResource TrayToggleActivityWidget}"><local:WidgetGlyph x:Name="ActivityVisibilityGlyph" Width="18" Height="18" StrokeBrush="{DynamicResource MutedTextBrush}" /></Button>
+                        <Button x:Name="ActivityLockButton" Margin="2,0" Style="{StaticResource IconAction}" Click="OnToggleActivityLock" ToolTip="{DynamicResource TrayActivityLock}" AutomationProperties.Name="{DynamicResource TrayActivityLock}"><local:WidgetGlyph x:Name="ActivityLockGlyph" Width="18" Height="18" StrokeBrush="{DynamicResource MutedTextBrush}" /></Button>
+                        <Button x:Name="ActivityAutoHideButton" Margin="2,0" Style="{StaticResource IconAction}" Click="OnToggleActivityAutoHide" ToolTip="{DynamicResource TrayActivityAutoHide}" AutomationProperties.Name="{DynamicResource TrayActivityAutoHide}"><local:WidgetGlyph x:Name="ActivityAutoHideGlyph" Width="18" Height="18" StrokeBrush="{DynamicResource MutedTextBrush}" /></Button>
+                        <Button x:Name="ActivityClickThroughButton" Margin="2,0" Style="{StaticResource IconAction}" Click="OnToggleActivityClickThrough" ToolTip="{DynamicResource TrayActivityClickThrough}" AutomationProperties.Name="{DynamicResource TrayActivityClickThrough}"><local:WidgetGlyph x:Name="ActivityClickThroughGlyph" Width="18" Height="18" StrokeBrush="{DynamicResource MutedTextBrush}" /></Button>
+                        <Button Margin="2,0" Style="{StaticResource IconAction}" Click="OnRecoverActivity" ToolTip="{DynamicResource TrayActivityRecover}" AutomationProperties.Name="{DynamicResource TrayActivityRecover}"><TextBlock Style="{StaticResource FluentIcon}" FontSize="16" Text="&#xE72C;" /></Button>
+                        <Button Margin="2,0,0,0" Style="{StaticResource IconAction}" Click="OnSettings" ToolTip="{DynamicResource TraySettings}" AutomationProperties.Name="{DynamicResource TraySettings}"><TextBlock Style="{StaticResource FluentIcon}" FontSize="16" Text="&#xE713;" /></Button>
                     </UniformGrid>
 
                     <TextBlock Margin="0,12,0,5" Text="{DynamicResource TrayActivityStateLabel}" FontFamily="Cascadia Mono, Consolas" FontSize="9" Foreground="{DynamicResource MutedTextBrush}" />
-                    <Border Height="34" Padding="9,0" CornerRadius="8" Background="{DynamicResource WidgetSurfaceBrush}"
+                    <Border Height="34" Margin="0,0,0,39" Padding="9,0" CornerRadius="8" Background="{DynamicResource WidgetSurfaceBrush}"
                             BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Ellipse x:Name="ActivityStateDot" Width="9" Height="9" VerticalAlignment="Center" Fill="{DynamicResource ActivityGreyBrush}" />

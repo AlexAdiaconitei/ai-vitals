@@ -223,6 +223,7 @@ public partial class App : System.Windows.Application
                 ToggleWidgetAsync,
                 SetWidgetModeAsync,
                 ToggleWidgetLockAsync,
+                ToggleWidgetAutoHideAsync,
                 ToggleWidgetClickThroughAsync,
                 RecoverWidgetAsync,
                 ApplyUpdateAsync);
@@ -361,11 +362,13 @@ public partial class App : System.Windows.Application
             ToggleWidgetAsync,
             SetWidgetModeAsync,
             ToggleWidgetLockAsync,
+            ToggleWidgetAutoHideAsync,
             ToggleWidgetClickThroughAsync,
             RecoverWidgetAsync,
             MoveWidgetToCurrentMonitorAsync,
             ToggleActivityWidgetAsync,
             ToggleActivityWidgetLockAsync,
+            ToggleActivityWidgetAutoHideAsync,
             ToggleActivityWidgetClickThroughAsync,
             RecoverActivityWidgetAsync,
             () => _activityMonitor?.Current,
@@ -568,6 +571,20 @@ public partial class App : System.Windows.Application
         await SaveWidgetPreferencesAsync(preferences);
     }
 
+    private async Task ToggleWidgetAutoHideAsync()
+    {
+        if (_widgetWindow is null) return;
+        var enabled = !_widgetWindow.Preferences.AutoHideAtEdge;
+        var preferences = _widgetWindow.Preferences with
+        {
+            IsVisible = true,
+            AutoHideAtEdge = enabled,
+            IsClickThrough = enabled ? false : _widgetWindow.Preferences.IsClickThrough
+        };
+        _widgetWindow.ApplyPreferences(preferences);
+        await SaveWidgetPreferencesAsync(preferences);
+    }
+
     private async Task ToggleWidgetClickThroughAsync()
     {
         if (_widgetWindow is null) return;
@@ -576,6 +593,7 @@ public partial class App : System.Windows.Application
         {
             IsVisible = true,
             IsLocked = enabled || _widgetWindow.Preferences.IsLocked,
+            AutoHideAtEdge = enabled ? false : _widgetWindow.Preferences.AutoHideAtEdge,
             IsClickThrough = enabled
         };
         _widgetWindow.ApplyPreferences(preferences);
@@ -618,6 +636,20 @@ public partial class App : System.Windows.Application
         await SaveActivityWidgetPreferencesAsync(preferences);
     }
 
+    private async Task ToggleActivityWidgetAutoHideAsync()
+    {
+        if (_activityWidgetWindow is null) return;
+        var enabled = !_activityWidgetWindow.Preferences.AutoHideAtEdge;
+        var preferences = _activityWidgetWindow.Preferences with
+        {
+            IsVisible = true,
+            AutoHideAtEdge = enabled,
+            IsClickThrough = enabled ? false : _activityWidgetWindow.Preferences.IsClickThrough
+        };
+        ApplyActivityWidgetPreferences(preferences);
+        await SaveActivityWidgetPreferencesAsync(preferences);
+    }
+
     private async Task ToggleActivityWidgetClickThroughAsync()
     {
         if (_activityWidgetWindow is null) return;
@@ -626,6 +658,7 @@ public partial class App : System.Windows.Application
         {
             IsVisible = true,
             IsLocked = enabled || _activityWidgetWindow.Preferences.IsLocked,
+            AutoHideAtEdge = enabled ? false : _activityWidgetWindow.Preferences.AutoHideAtEdge,
             IsClickThrough = enabled
         };
         ApplyActivityWidgetPreferences(preferences);
@@ -826,15 +859,15 @@ public partial class App : System.Windows.Application
         var widget = preferences.EffectiveWidget;
         var activity = preferences.EffectiveActivityWidget;
         var integrations = preferences.EffectiveActivityIntegrations;
-        return $"{preferences.Language}|{preferences.Theme}|{widget.IsVisible}|{widget.Mode}|{widget.IsLocked}|{widget.IsClickThrough}"
-               + $"|{activity.IsVisible}|{activity.IsLocked}|{activity.IsClickThrough}|{integrations.ClaudeCodeEnabled}|{integrations.CodexEnabled}";
+        return $"{preferences.Language}|{preferences.Theme}|{widget.IsVisible}|{widget.Mode}|{widget.IsLocked}|{widget.AutoHideAtEdge}|{widget.IsClickThrough}"
+               + $"|{activity.IsVisible}|{activity.IsLocked}|{activity.AutoHideAtEdge}|{activity.IsClickThrough}|{integrations.ClaudeCodeEnabled}|{integrations.CodexEnabled}";
     }
 
     private static string ActivityPreferenceSignature(AppPreferences preferences)
     {
         var widget = preferences.EffectiveActivityWidget;
         var integrations = preferences.EffectiveActivityIntegrations;
-        return $"{preferences.Language}|{widget.IsVisible}|{widget.IsLocked}|{widget.IsClickThrough}|{widget.Left}|{widget.Top}|{string.Join(',', widget.IncludedProviderIds!)}|{widget.ShowSessionLabels}|{integrations.ClaudeCodeEnabled}|{integrations.CodexEnabled}";
+        return $"{preferences.Language}|{widget.IsVisible}|{widget.IsLocked}|{widget.AutoHideAtEdge}|{widget.IsClickThrough}|{widget.Left}|{widget.Top}|{string.Join(',', widget.IncludedProviderIds!)}|{widget.ShowSessionLabels}|{integrations.ClaudeCodeEnabled}|{integrations.CodexEnabled}";
     }
 
     private static IEnumerable<AgentActivityProvider> ToActivityProviders(IEnumerable<string> providerIds) =>

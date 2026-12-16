@@ -66,11 +66,22 @@
         </ItemsPanelTemplate>
     </UserControl.Resources>
 
-    <Border Margin="7" Padding="11,8,11,10" CornerRadius="15"
-            Background="{DynamicResource WidgetGlassBrush}"
-            BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
-        <Border.Effect><DropShadowEffect Color="#000000" BlurRadius="17" ShadowDepth="4" Opacity="0.32" /></Border.Effect>
-        <Grid>
+    <Grid ClipToBounds="True">
+        <Border x:Name="CardBorder" Margin="7" CornerRadius="15"
+                Background="{DynamicResource WidgetGlassBrush}"
+                BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="SlideTransform" />
+            </Border.RenderTransform>
+            <Border.Effect><DropShadowEffect x:Name="CardShadow" Color="#000000" BlurRadius="17" ShadowDepth="4" Opacity="0.32" /></Border.Effect>
+            <Grid>
+                <Rectangle x:Name="LeftPeekHandle" Width="3" Height="26" Margin="3,0,0,0" RadiusX="1.5" RadiusY="1.5"
+                           HorizontalAlignment="Left" VerticalAlignment="Center" Fill="{DynamicResource SignalBrush}"
+                           Visibility="Collapsed" IsHitTestVisible="False" />
+                <Rectangle x:Name="RightPeekHandle" Width="3" Height="26" Margin="0,0,3,0" RadiusX="1.5" RadiusY="1.5"
+                           HorizontalAlignment="Right" VerticalAlignment="Center" Fill="{DynamicResource SignalBrush}"
+                           Visibility="Collapsed" IsHitTestVisible="False" />
+                <Grid Margin="11,8,11,10">
             <Grid.RowDefinitions>
                 <RowDefinition Height="19" />
                 <RowDefinition Height="4" />
@@ -128,6 +139,8 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-        </Grid>
-    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
 </UserControl>

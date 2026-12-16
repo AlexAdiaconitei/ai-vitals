@@ -93,4 +93,60 @@ public sealed class WidgetPreferenceTests
         Assert.Equal(2196, placement.Left);
         Assert.Equal(24, placement.Top);
     }
+
+    [Fact]
+    public void Auto_hide_at_edge_disables_click_through_for_both_widgets()
+    {
+        var quota = WidgetPreferenceRules.Normalize(new WidgetPreferences(
+            IsClickThrough: true,
+            AutoHideAtEdge: true));
+        var activity = ActivityWidgetPreferenceRules.Normalize(new ActivityWidgetPreferences(
+            IsClickThrough: true,
+            AutoHideAtEdge: true));
+
+        Assert.True(quota.AutoHideAtEdge);
+        Assert.False(quota.IsClickThrough);
+        Assert.True(activity.AutoHideAtEdge);
+        Assert.False(activity.IsClickThrough);
+    }
+
+    [Fact]
+    public void Edge_dock_chooses_left_or_right_edge_and_leaves_visible_peek_strip()
+    {
+        WidgetBounds[] monitors =
+        [
+            new(0, 0, 1920, 1040),
+            new(1920, 0, 2560, 1400)
+        ];
+
+        var leftDock = WidgetPlacement.CalculateEdgeDock(120, 300, 300, 170, monitors);
+        var rightDock = WidgetPlacement.CalculateEdgeDock(1500, 300, 300, 170, monitors);
+
+        Assert.Equal(WidgetDockEdge.Left, leftDock.Edge);
+        Assert.Equal(0, leftDock.DockedBounds.Left);
+        Assert.Equal(300, leftDock.DockedBounds.Top);
+        Assert.Equal(-283, leftDock.CollapsedOffsetX);
+
+        Assert.Equal(WidgetDockEdge.Right, rightDock.Edge);
+        Assert.Equal(1620, rightDock.DockedBounds.Left);
+        Assert.Equal(300, rightDock.DockedBounds.Top);
+        Assert.Equal(283, rightDock.CollapsedOffsetX);
+    }
+
+    [Fact]
+    public void Edge_dock_keeps_window_inside_current_monitor_without_spilling_into_neighbor()
+    {
+        WidgetBounds[] monitors =
+        [
+            new(0, 0, 1920, 1040),
+            new(1920, 0, 2560, 1400)
+        ];
+
+        var dock = WidgetPlacement.CalculateEdgeDock(1650, 960, 260, 160, monitors);
+
+        Assert.Equal(WidgetDockEdge.Right, dock.Edge);
+        Assert.Equal(1660, dock.DockedBounds.Left);
+        Assert.Equal(1920, dock.DockedBounds.Right);
+        Assert.Equal(880, dock.DockedBounds.Top);
+    }
 }

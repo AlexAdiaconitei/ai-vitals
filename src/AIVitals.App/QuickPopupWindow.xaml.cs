@@ -15,6 +15,7 @@ public partial class QuickPopupWindow : Window
     private readonly Func<Task> _toggleWidget;
     private readonly Func<WidgetVisualMode, Task> _setWidgetMode;
     private readonly Func<Task> _toggleWidgetLock;
+    private readonly Func<Task> _toggleAutoHide;
     private readonly Func<Task> _toggleClickThrough;
     private readonly Func<Task> _recoverWidget;
     private readonly Func<Task> _applyUpdate;
@@ -27,6 +28,7 @@ public partial class QuickPopupWindow : Window
         Func<Task> toggleWidget,
         Func<WidgetVisualMode, Task> setWidgetMode,
         Func<Task> toggleWidgetLock,
+        Func<Task> toggleAutoHide,
         Func<Task> toggleClickThrough,
         Func<Task> recoverWidget,
         Func<Task> applyUpdate)
@@ -36,6 +38,7 @@ public partial class QuickPopupWindow : Window
         _toggleWidget = toggleWidget;
         _setWidgetMode = setWidgetMode;
         _toggleWidgetLock = toggleWidgetLock;
+        _toggleAutoHide = toggleAutoHide;
         _toggleClickThrough = toggleClickThrough;
         _recoverWidget = recoverWidget;
         _applyUpdate = applyUpdate;
@@ -94,7 +97,10 @@ public partial class QuickPopupWindow : Window
     private async void OnWidgetRings(object sender, RoutedEventArgs eventArgs) { await _setWidgetMode(WidgetVisualMode.Rings); RefreshWidgetControls(); }
     private async void OnWidgetHorizontal(object sender, RoutedEventArgs eventArgs) { await _setWidgetMode(WidgetVisualMode.HorizontalBars); RefreshWidgetControls(); }
     private async void OnWidgetVertical(object sender, RoutedEventArgs eventArgs) { await _setWidgetMode(WidgetVisualMode.VerticalBars); RefreshWidgetControls(); }
+    private async void OnWidgetCompactHorizontal(object sender, RoutedEventArgs eventArgs) { await _setWidgetMode(WidgetVisualMode.CompactHorizontal); RefreshWidgetControls(); }
+    private async void OnWidgetCompactVertical(object sender, RoutedEventArgs eventArgs) { await _setWidgetMode(WidgetVisualMode.CompactVertical); RefreshWidgetControls(); }
     private async void OnToggleWidgetLock(object sender, RoutedEventArgs eventArgs) { await _toggleWidgetLock(); RefreshWidgetControls(); }
+    private async void OnToggleAutoHide(object sender, RoutedEventArgs eventArgs) { await _toggleAutoHide(); RefreshWidgetControls(); }
     private async void OnToggleClickThrough(object sender, RoutedEventArgs eventArgs) { await _toggleClickThrough(); RefreshWidgetControls(); }
     private async void OnRecoverWidget(object sender, RoutedEventArgs eventArgs) { await _recoverWidget(); RefreshWidgetControls(); }
     private async void OnApplyUpdate(object sender, RoutedEventArgs eventArgs) { Hide(); await _applyUpdate(); }
@@ -104,13 +110,17 @@ public partial class QuickPopupWindow : Window
         var widget = _viewModel.WidgetPreferences;
         WidgetVisibilityGlyph.Kind = widget.IsVisible ? WidgetGlyphKind.Visible : WidgetGlyphKind.Hidden;
         WidgetLockGlyph.Kind = widget.IsLocked ? WidgetGlyphKind.Locked : WidgetGlyphKind.Unlocked;
+        WidgetAutoHideGlyph.Kind = widget.AutoHideAtEdge ? WidgetGlyphKind.AutoHideOn : WidgetGlyphKind.AutoHideOff;
         WidgetClickThroughGlyph.Kind = widget.IsClickThrough ? WidgetGlyphKind.ClickThroughOn : WidgetGlyphKind.ClickThroughOff;
         Select(ToggleWidgetButton, widget.IsVisible);
         Select(LockWidgetButton, widget.IsLocked);
+        Select(AutoHideWidgetButton, widget.AutoHideAtEdge);
         Select(ClickThroughButton, widget.IsClickThrough);
         Select(RingsButton, widget.Mode == WidgetVisualMode.Rings);
         Select(HorizontalButton, widget.Mode == WidgetVisualMode.HorizontalBars);
         Select(VerticalButton, widget.Mode == WidgetVisualMode.VerticalBars);
+        Select(CompactHorizontalButton, widget.Mode == WidgetVisualMode.CompactHorizontal);
+        Select(CompactVerticalButton, widget.Mode == WidgetVisualMode.CompactVertical);
     }
 
     private static void Select(System.Windows.Controls.Button button, bool selected)

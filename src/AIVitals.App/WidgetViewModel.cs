@@ -27,6 +27,10 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
     private string _stateText = "SIN DATOS";
     private string _detailText = "Esperando lectura";
     private string _primaryUsageText = "—";
+    private double _compactUsageValue;
+    private string _compactHorizontalText = "—";
+    private MediaBrush _compactBarBrush;
+    private Thickness _compactDividerThickness = new(0);
 
     public WidgetConnectionViewModel(string providerId)
     {
@@ -35,6 +39,7 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
         LogoSource = ProviderCatalog.LogoUri(providerId);
         AccentBrush = ProviderCatalog.ResolveAccentBrush(providerId);
         LogoBrush = ProviderCatalog.ResolveLogoBrush(providerId);
+        _compactBarBrush = AccentBrush;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -46,9 +51,14 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
     public MediaBrush AccentBrush { get; }
     public ObservableCollection<WidgetQuotaBandViewModel> Bands { get; } = [];
     public ObservableCollection<WidgetQuotaBandViewModel> RingBands { get; } = [];
+    public ObservableCollection<CompactVerticalLine> CompactVerticalLines { get; } = [new CompactVerticalLine("—")];
     public string StateText { get => _stateText; private set => Set(ref _stateText, value); }
     public string DetailText { get => _detailText; private set => Set(ref _detailText, value); }
     public string PrimaryUsageText { get => _primaryUsageText; private set => Set(ref _primaryUsageText, value); }
+    public double CompactUsageValue { get => _compactUsageValue; private set => Set(ref _compactUsageValue, value); }
+    public string CompactHorizontalText { get => _compactHorizontalText; private set => Set(ref _compactHorizontalText, value); }
+    public MediaBrush CompactBarBrush { get => _compactBarBrush; private set => Set(ref _compactBarBrush, value); }
+    public Thickness CompactDividerThickness { get => _compactDividerThickness; internal set => Set(ref _compactDividerThickness, value); }
     public int BandCount => Bands.Count;
     public double VerticalWidth => Math.Max(38, 6 + BandCount * 27);
     public string AccessibleName => Bands.Count == 0
@@ -77,6 +87,12 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
             .Reverse()
             .Select((band, index) => band with { RingDiameter = Math.Max(29, 74 - index * 15) }));
         PrimaryUsageText = bands.FirstOrDefault()?.UsageText ?? "—";
+
+        var compact = CompactQuotaFormatter.Format(ProviderId, snapshots, now, language);
+        CompactUsageValue = compact.PrimaryUsageValue;
+        CompactHorizontalText = compact.HorizontalText;
+        CompactBarBrush = compact.IsStale ? Dim(AccentBrush) : AccentBrush;
+        Replace(CompactVerticalLines, compact.VerticalLines);
 
         var staleBand = snapshots.FirstOrDefault(band => band.IsActive && !band.IsCurrent);
         StateText = staleBand is not null
@@ -177,16 +193,20 @@ public sealed class WidgetViewModel : INotifyPropertyChanged
     private WidgetVisualMode _mode;
     private string _interactionText = string.Empty;
     private string _interactionGlyph = "\uE785";
+    private string _compactUsedLabel = "Used";
+    private WidgetPreferences _preferences;
 
     public WidgetViewModel(UsageMonitorService monitor, WidgetPreferences preferences)
     {
         _monitor = monitor;
+        _preferences = WidgetPreferenceRules.Normalize(preferences);
         _freshnessTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(30) };
         _freshnessTimer.Tick += OnFreshnessTick;
         _freshnessTimer.Start();
         Connections = new ObservableCollection<WidgetConnectionViewModel>(
-            preferences.PinnedProviderIds!.Select(provider => new WidgetConnectionViewModel(provider)));
-        ApplyPreferences(preferences);
+            _preferences.PinnedProviderIds!.Select(provider => new WidgetConnectionViewModel(provider)));
+        UpdateDividerThickness();
+        ApplyPreferences(_preferences);
         _monitor.StateChanged += OnStateChanged;
         ApplyState(_monitor.State);
     }
@@ -198,35 +218,49 @@ public sealed class WidgetViewModel : INotifyPropertyChanged
     public WidgetVisualMode Mode { get => _mode; private set => Set(ref _mode, value); }
     public string InteractionText { get => _interactionText; private set => Set(ref _interactionText, value); }
     public string InteractionGlyph { get => _interactionGlyph; private set => Set(ref _interactionGlyph, value); }
+    public string CompactUsedLabel { get => _compactUsedLabel; private set => Set(ref _compactUsedLabel, value); }
+    public Visibility StandardModesVisibility => Mode is WidgetVisualMode.CompactHorizontal or WidgetVisualMode.CompactVertical
+        ? Visibility.Collapsed
+        : Visibility.Visible;
     public Visibility RingsVisibility => Mode == WidgetVisualMode.Rings ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HorizontalVisibility => Mode == WidgetVisualMode.HorizontalBars ? Visibility.Visible : Visibility.Collapsed;
     public Visibility VerticalVisibility => Mode == WidgetVisualMode.VerticalBars ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility CompactHorizontalVisibility => Mode == WidgetVisualMode.CompactHorizontal ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility CompactVerticalVisibility => Mode == WidgetVisualMode.CompactVertical ? Visibility.Visible : Visibility.Collapsed;
     public Visibility FullHeaderVisibility => Mode == WidgetVisualMode.VerticalBars ? Visibility.Collapsed : Visibility.Visible;
+    public CornerRadius CardCornerRadius => Mode switch
+    {
+        WidgetVisualMode.CompactHorizontal => new CornerRadius(12),
+        WidgetVisualMode.CompactVertical => new CornerRadius(13),
+        _ => new CornerRadius(15)
+    };
+    public double PeekHandleHeight => Mode == WidgetVisualMode.CompactHorizontal ? 16 : 26;
     public int TotalBandCount => Connections.Sum(item => Math.Max(1, item.BandCount));
     public double VerticalContentWidth => Connections.Sum(item => item.VerticalWidth + 6);
 
     public void ApplyPreferences(WidgetPreferences preferences)
     {
-        var providers = preferences.PinnedProviderIds!;
+        _preferences = WidgetPreferenceRules.Normalize(preferences);
+        var providers = _preferences.PinnedProviderIds!;
         if (!Connections.Select(connection => connection.ProviderId).SequenceEqual(providers, StringComparer.OrdinalIgnoreCase))
         {
             Connections.Clear();
             foreach (var provider in providers) Connections.Add(new WidgetConnectionViewModel(provider));
+            UpdateDividerThickness();
             ApplyState(_monitor.State);
         }
 
-        Mode = preferences.Mode;
-        var language = _monitor.State.Preferences.Language;
-        InteractionText = UiLanguageCatalog.Get(language, preferences.IsClickThrough
-            ? "WidgetClickThrough"
-            : preferences.IsLocked ? "WidgetLocked" : "WidgetUnlocked");
-        InteractionGlyph = preferences.IsClickThrough
-            ? "\uE718"
-            : preferences.IsLocked ? "\uE72E" : "\uE785";
+        Mode = _preferences.Mode;
+        UpdateInteractionChrome(_monitor.State.Preferences.Language);
+        OnPropertyChanged(nameof(StandardModesVisibility));
         OnPropertyChanged(nameof(RingsVisibility));
         OnPropertyChanged(nameof(HorizontalVisibility));
         OnPropertyChanged(nameof(VerticalVisibility));
+        OnPropertyChanged(nameof(CompactHorizontalVisibility));
+        OnPropertyChanged(nameof(CompactVerticalVisibility));
         OnPropertyChanged(nameof(FullHeaderVisibility));
+        OnPropertyChanged(nameof(CardCornerRadius));
+        OnPropertyChanged(nameof(PeekHandleHeight));
         LayoutChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -256,9 +290,33 @@ public sealed class WidgetViewModel : INotifyPropertyChanged
                 now,
                 state.Preferences.Language);
         }
+        UpdateInteractionChrome(state.Preferences.Language);
         OnPropertyChanged(nameof(TotalBandCount));
         OnPropertyChanged(nameof(VerticalContentWidth));
         LayoutChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void UpdateInteractionChrome(string language)
+    {
+        CompactUsedLabel = UiLanguageCatalog.Get(language, "CompactUsedLabel");
+        InteractionText = _preferences.IsClickThrough
+            ? UiLanguageCatalog.Get(language, "WidgetClickThrough")
+            : _preferences.AutoHideAtEdge
+                ? _preferences.IsLocked
+                    ? $"{UiLanguageCatalog.Get(language, "WidgetAutoHide")} · {UiLanguageCatalog.Get(language, "WidgetLocked")}"
+                    : UiLanguageCatalog.Get(language, "WidgetAutoHide")
+                : UiLanguageCatalog.Get(language, _preferences.IsLocked ? "WidgetLocked" : "WidgetUnlocked");
+        InteractionGlyph = _preferences.IsClickThrough
+            ? "\uE718"
+            : _preferences.AutoHideAtEdge
+                ? "\uE90E"
+                : _preferences.IsLocked ? "\uE72E" : "\uE785";
+    }
+
+    private void UpdateDividerThickness()
+    {
+        for (var index = 0; index < Connections.Count; index++)
+            Connections[index].CompactDividerThickness = index == 0 ? new Thickness(0) : new Thickness(0, 1, 0, 0);
     }
 
     private void Set<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)

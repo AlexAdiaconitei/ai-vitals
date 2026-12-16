@@ -15,6 +15,7 @@ namespace AIVitals.App;
 public partial class ActivityWidgetWindow : Window
 {
     private readonly ActivityWidgetViewModel _viewModel;
+    private readonly WidgetEdgeAutoHideController _edgeAutoHide;
     private readonly Func<ActivityWidgetPreferences, Task> _savePreferences;
     private readonly Action _showDashboard;
     private ActivityWidgetPreferences _preferences;
@@ -34,15 +35,26 @@ public partial class ActivityWidgetWindow : Window
         _savePreferences = savePreferences;
         _showDashboard = showDashboard;
         InitializeComponent();
+        _edgeAutoHide = new WidgetEdgeAutoHideController(
+            WidgetContent.SurfaceBorder,
+            WidgetContent.SlideTransformElement,
+            WidgetContent.CardShadowEffect,
+            WidgetContent.LeftPeekIndicator,
+            WidgetContent.RightPeekIndicator,
+            Dispatcher);
         _viewModel = new ActivityWidgetViewModel(activitySource, _preferences, language, Dispatcher);
         _viewModel.LayoutChanged += OnLayoutChanged;
         DataContext = _viewModel;
         ConfigureGeometry();
         SourceInitialized += OnSourceInitialized;
         Loaded += OnLoaded;
-        DpiChanged += (_, _) => Dispatcher.BeginInvoke(SnapToVisibleWorkArea);
+        DpiChanged += (_, _) => Dispatcher.BeginInvoke(() => SnapToVisibleWorkArea());
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
-        Closed += (_, _) => SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        Closed += (_, _) =>
+        {
+            SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+            _edgeAutoHide.Dispose();
+        };
     }
 
     public ActivityWidgetPreferences Preferences => _preferences;
@@ -69,7 +81,7 @@ public partial class ActivityWidgetWindow : Window
 
     public async Task RecoverAsync()
     {
-        var recovered = _preferences with { IsVisible = true, IsLocked = false, IsClickThrough = false };
+        var recovered = _preferences with { IsVisible = true, IsLocked = false, IsClickThrough = false, AutoHideAtEdge = false };
         ApplyPreferences(recovered, _language);
         var transform = PresentationSource.FromVisual(this)?.CompositionTarget?.TransformFromDevice ?? Matrix.Identity;
         var pointer = transform.Transform(new WpfPoint(Forms.Cursor.Position.X, Forms.Cursor.Position.Y));
@@ -133,35 +145,64 @@ public partial class ActivityWidgetWindow : Window
 
         try
         {
+            _edgeAutoHide.BeginDrag();
             DragMove();
-            SnapToVisibleWorkArea();
+            var dock = SnapToVisibleWorkArea();
+            _edgeAutoHide.EndDrag(dock);
             _preferences = _preferences with { Left = Left, Top = Top };
             await _savePreferences(_preferences);
         }
         catch (InvalidOperationException)
         {
+            _edgeAutoHide.EndDrag(CalculateDock(Left, Top));
         }
     }
 
     private void RestorePlacement(bool resetPlacement)
     {
+        var requestedLeft = resetPlacement ? null : _preferences.Left;
+        var requestedTop = resetPlacement ? null : _preferences.Top;
+        if (_preferences.AutoHideAtEdge)
+        {
+            var dock = CalculateDock(requestedLeft, requestedTop);
+            Left = dock.DockedBounds.Left;
+            Top = dock.DockedBounds.Top;
+            _edgeAutoHide.Update(enabled: true, dock, collapseIfIdle: true, animateCollapse: _placementReady);
+            return;
+        }
+
         var placement = WidgetPlacement.Normalize(
-            resetPlacement ? null : _preferences.Left,
-            resetPlacement ? null : _preferences.Top,
+            requestedLeft,
+            requestedTop,
             Width,
             Height,
             GetWorkAreas());
         Left = placement.Left;
         Top = placement.Top;
+        _edgeAutoHide.Update(enabled: false, default, collapseIfIdle: false);
     }
 
-    private void SnapToVisibleWorkArea()
+    private WidgetEdgeDock SnapToVisibleWorkArea()
     {
-        if (!IsLoaded) return;
+        if (!IsLoaded) return default;
+        if (_preferences.AutoHideAtEdge)
+        {
+            var dock = CalculateDock(Left, Top);
+            Left = dock.DockedBounds.Left;
+            Top = dock.DockedBounds.Top;
+            _edgeAutoHide.Update(enabled: true, dock, collapseIfIdle: false);
+            return dock;
+        }
+
         var placement = WidgetPlacement.Normalize(Left, Top, Width, Height, GetWorkAreas());
         Left = placement.Left;
         Top = placement.Top;
+        _edgeAutoHide.Update(enabled: false, default, collapseIfIdle: false);
+        return default;
     }
+
+    private WidgetEdgeDock CalculateDock(double? requestedLeft, double? requestedTop) =>
+        WidgetPlacement.CalculateEdgeDock(requestedLeft, requestedTop, Width, Height, GetWorkAreas());
 
     private void OnDisplaySettingsChanged(object? sender, EventArgs eventArgs) => Dispatcher.BeginInvoke(async () =>
     {

@@ -233,9 +233,11 @@ public partial class MainWindow : Window
             Mode = mode,
             IsLocked = WidgetLocked.IsChecked == true,
             IsClickThrough = WidgetClickThrough.IsChecked == true,
+            AutoHideAtEdge = WidgetAutoHide.IsChecked == true,
             PinnedProviderIds = providers.ToArray()
         };
         await _applyWidget(preferences);
+        SyncWidgetControls();
         ActionStatus.Text = T("WidgetSaved");
     }
 
@@ -271,6 +273,7 @@ public partial class MainWindow : Window
             IsVisible = ActivityWidgetVisible.IsChecked == true,
             IsLocked = ActivityWidgetLocked.IsChecked == true,
             IsClickThrough = ActivityWidgetClickThrough.IsChecked == true,
+            AutoHideAtEdge = ActivityWidgetAutoHide.IsChecked == true,
             ShowSessionLabels = ActivityShowLabels.IsChecked == true,
             IncludedProviderIds = includedProviders.Count > 0
                 ? includedProviders.ToArray()
@@ -382,6 +385,7 @@ public partial class MainWindow : Window
         var preferences = _viewModel.WidgetPreferences;
         WidgetVisible.IsChecked = preferences.IsVisible;
         WidgetLocked.IsChecked = preferences.IsLocked;
+        WidgetAutoHide.IsChecked = preferences.AutoHideAtEdge;
         WidgetClickThrough.IsChecked = preferences.IsClickThrough;
         PinCodex.IsChecked = preferences.PinnedProviderIds!.Contains("codex", StringComparer.OrdinalIgnoreCase);
         PinClaude.IsChecked = preferences.PinnedProviderIds!.Contains("claude-code", StringComparer.OrdinalIgnoreCase);
@@ -400,6 +404,8 @@ public partial class MainWindow : Window
             WidgetVisualMode.Rings => 0,
             WidgetVisualMode.HorizontalBars => 1,
             WidgetVisualMode.VerticalBars => 2,
+            WidgetVisualMode.CompactHorizontal => 3,
+            WidgetVisualMode.CompactVertical => 4,
             _ => 0
         };
         UpdateWidgetPreview();
@@ -413,6 +419,7 @@ public partial class MainWindow : Window
         var integrations = _viewModel.Preferences.EffectiveActivityIntegrations;
         ActivityWidgetVisible.IsChecked = widget.IsVisible;
         ActivityWidgetLocked.IsChecked = widget.IsLocked;
+        ActivityWidgetAutoHide.IsChecked = widget.AutoHideAtEdge;
         ActivityWidgetClickThrough.IsChecked = widget.IsClickThrough;
         ActivityClaudeEnabled.IsChecked = integrations.ClaudeCodeEnabled;
         ActivityCodexEnabled.IsChecked = integrations.CodexEnabled;
@@ -442,6 +449,7 @@ public partial class MainWindow : Window
                 IsVisible = ActivityWidgetVisible.IsChecked == true,
                 IsLocked = ActivityWidgetLocked.IsChecked == true,
                 IsClickThrough = ActivityWidgetClickThrough.IsChecked == true,
+                AutoHideAtEdge = ActivityWidgetAutoHide.IsChecked == true,
                 ShowSessionLabels = ActivityShowLabels.IsChecked == true,
                 IncludedProviderIds = providerIds.Length > 0 ? providerIds : null
             },
@@ -456,6 +464,18 @@ public partial class MainWindow : Window
     private void OnActivityPreviewInputChanged(object sender, RoutedEventArgs eventArgs) =>
         UpdateActivityWidgetPreview();
 
+    private void OnActivityAutoHideChanged(object sender, RoutedEventArgs eventArgs)
+    {
+        if (ActivityWidgetAutoHide.IsChecked == true) ActivityWidgetClickThrough.IsChecked = false;
+        UpdateActivityWidgetPreview();
+    }
+
+    private void OnActivityClickThroughChanged(object sender, RoutedEventArgs eventArgs)
+    {
+        if (ActivityWidgetClickThrough.IsChecked == true) ActivityWidgetAutoHide.IsChecked = false;
+        UpdateActivityWidgetPreview();
+    }
+
     private void UpdateWidgetPreview()
     {
         if (WidgetPreview is null || _previewWidgetViewModel is null || WidgetMode is null) return;
@@ -469,6 +489,7 @@ public partial class MainWindow : Window
             Mode = mode,
             IsLocked = WidgetLocked.IsChecked == true,
             IsClickThrough = WidgetClickThrough.IsChecked == true,
+            AutoHideAtEdge = WidgetAutoHide.IsChecked == true,
             PinnedProviderIds = providers.ToArray()
         };
         previewPreferences = WidgetPreferenceRules.Normalize(previewPreferences);
@@ -477,6 +498,18 @@ public partial class MainWindow : Window
     }
 
     private void OnWidgetPreviewInputChanged(object sender, RoutedEventArgs eventArgs) => UpdateWidgetPreview();
+
+    private void OnWidgetAutoHideChanged(object sender, RoutedEventArgs eventArgs)
+    {
+        if (WidgetAutoHide.IsChecked == true) WidgetClickThrough.IsChecked = false;
+        UpdateWidgetPreview();
+    }
+
+    private void OnWidgetClickThroughChanged(object sender, RoutedEventArgs eventArgs)
+    {
+        if (WidgetClickThrough.IsChecked == true) WidgetAutoHide.IsChecked = false;
+        UpdateWidgetPreview();
+    }
 
     private void OnMoveProviderUp(object sender, RoutedEventArgs eventArgs) => MoveProvider(sender, -1);
 

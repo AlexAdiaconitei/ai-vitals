@@ -34,7 +34,9 @@ public enum WidgetVisualMode
 {
     Rings,
     HorizontalBars,
-    VerticalBars
+    VerticalBars,
+    CompactHorizontal,
+    CompactVertical
 }
 
 public sealed record WidgetPreferences(
@@ -44,7 +46,8 @@ public sealed record WidgetPreferences(
     bool IsClickThrough = false,
     double? Left = null,
     double? Top = null,
-    string[]? PinnedProviderIds = null);
+    string[]? PinnedProviderIds = null,
+    bool AutoHideAtEdge = false);
 
 public sealed record ActivityWidgetPreferences(
     bool IsVisible = false,
@@ -55,7 +58,8 @@ public sealed record ActivityWidgetPreferences(
     string[]? IncludedProviderIds = null,
     // Opts into showing the leaf directory name of each agent session on its traffic light.
     // Off by default: it is the only agent-supplied text AI Vitals ever displays.
-    bool ShowSessionLabels = false);
+    bool ShowSessionLabels = false,
+    bool AutoHideAtEdge = false);
 
 /// <summary>
 /// Automatic continuation runs an agent with nobody watching, so it is off until the user turns it
@@ -99,9 +103,12 @@ public static class ActivityWidgetPreferenceRules
             .ToArray();
         if (providers.Length == 0) providers = SupportedProviders;
 
+        var clickThrough = preferences.IsClickThrough && !preferences.AutoHideAtEdge;
+
         return preferences with
         {
-            IsLocked = preferences.IsLocked || preferences.IsClickThrough,
+            IsClickThrough = clickThrough,
+            IsLocked = preferences.IsLocked || clickThrough,
             IncludedProviderIds = providers
         };
     }
@@ -121,9 +128,12 @@ public static class WidgetPreferenceRules
             .ToArray();
         if (providers.Length == 0) providers = [DefaultProviders[0]];
 
+        var clickThrough = preferences.IsClickThrough && !preferences.AutoHideAtEdge;
+
         return preferences with
         {
-            IsLocked = preferences.IsLocked || preferences.IsClickThrough,
+            IsClickThrough = clickThrough,
+            IsLocked = preferences.IsLocked || clickThrough,
             PinnedProviderIds = providers
         };
     }
@@ -135,8 +145,62 @@ public readonly record struct WidgetBounds(double Left, double Top, double Width
     public double Bottom => Top + Height;
 }
 
+public enum WidgetDockEdge
+{
+    Left,
+    Right
+}
+
+public readonly record struct WidgetEdgeDock(
+    WidgetDockEdge Edge,
+    WidgetBounds DockedBounds,
+    double CollapsedOffsetX);
+
 public static class WidgetPlacement
 {
+    public const double DefaultEdgePeekWidth = 10;
+    public const double DefaultFrameMargin = 7;
+
+    public static WidgetEdgeDock CalculateEdgeDock(
+        double? requestedLeft,
+        double? requestedTop,
+        double width,
+        double height,
+        IReadOnlyList<WidgetBounds> workAreas,
+        double peekWidth = DefaultEdgePeekWidth,
+        double frameMargin = DefaultFrameMargin,
+        double snapDistance = 12)
+    {
+        if (width <= 0 || height <= 0) throw new ArgumentOutOfRangeException(nameof(width));
+        if (workAreas.Count == 0)
+        {
+            var fallback = new WidgetBounds(0, 0, width, height);
+            return new WidgetEdgeDock(WidgetDockEdge.Right, fallback, 0);
+        }
+
+        var normalized = Normalize(requestedLeft, requestedTop, width, height, workAreas, snapDistance);
+        var target = workAreas
+            .OrderByDescending(area => IntersectionArea(normalized, area))
+            .First();
+        if (IntersectionArea(normalized, target) <= 0) target = workAreas[0];
+
+        var centerX = normalized.Left + width / 2;
+        var monitorCenterX = target.Left + target.Width / 2;
+        var edge = centerX < monitorCenterX ? WidgetDockEdge.Left : WidgetDockEdge.Right;
+        var dockedLeft = edge == WidgetDockEdge.Left
+            ? target.Left
+            : Math.Max(target.Left, target.Right - width);
+
+        var visibleContentWidth = Math.Max(0, width - frameMargin * 2);
+        var effectivePeek = Math.Clamp(peekWidth, 4, Math.Max(4, visibleContentWidth));
+        var shift = Math.Max(0, width - frameMargin - effectivePeek);
+        var collapsedOffsetX = edge == WidgetDockEdge.Left ? -shift : shift;
+
+        return new WidgetEdgeDock(
+            edge,
+            new WidgetBounds(dockedLeft, normalized.Top, width, height),
+            collapsedOffsetX);
+    }
     public static WidgetBounds MoveToMonitor(
         double pointerX,
         double pointerY,

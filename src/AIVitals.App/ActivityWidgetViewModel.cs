@@ -219,13 +219,17 @@ public sealed class ActivityWidgetViewModel : INotifyPropertyChanged, IDisposabl
     public int PageCount => Math.Max(1, (int)Math.Ceiling(_orderedTiles.Count / (double)ActivityWidgetGeometry.MaximumVisibleTiles));
 
     public string StatusText => ActivityTileViewModel.StatusFor(_language, _snapshot.Color);
-    public string InteractionText => Text(_preferences.IsClickThrough
-        ? "WidgetClickThrough"
-        : _preferences.IsLocked ? "WidgetLocked" : "WidgetUnlocked");
+    public string InteractionText => _preferences.IsClickThrough
+        ? Text("WidgetClickThrough")
+        : _preferences.AutoHideAtEdge
+            ? _preferences.IsLocked ? $"{Text("WidgetAutoHide")} · {Text("WidgetLocked")}" : Text("WidgetAutoHide")
+            : Text(_preferences.IsLocked ? "WidgetLocked" : "WidgetUnlocked");
 
     public string InteractionGlyph => _preferences.IsClickThrough
-        ? ""
-        : _preferences.IsLocked ? "" : "";
+        ? "\uE718"
+        : _preferences.AutoHideAtEdge
+            ? "\uE90E"
+            : _preferences.IsLocked ? "\uE72E" : "\uE785";
 
     public string PageText => PageCount > 1
         ? string.Format(Text("ActivityPage"), _page + 1, PageCount)

@@ -18,6 +18,12 @@ public partial class ActivityWidgetView : System.Windows.Controls.UserControl
         Unloaded += (_, _) => Detach();
     }
 
+    internal System.Windows.Controls.Border SurfaceBorder => CardBorder;
+    internal System.Windows.Media.TranslateTransform SlideTransformElement => SlideTransform;
+    internal System.Windows.Media.Effects.DropShadowEffect CardShadowEffect => CardShadow;
+    internal UIElement LeftPeekIndicator => LeftPeekHandle;
+    internal UIElement RightPeekIndicator => RightPeekHandle;
+
     private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs eventArgs)
     {
         Detach();

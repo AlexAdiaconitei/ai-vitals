@@ -198,7 +198,8 @@ The sidebar uses a neutral border and one selected surface. Do not add different
 
 - Use a glass background, neutral border, and short shadow.
 - Keep the header compact with the app icon and an interaction-state glyph.
-- Free, locked, and click-through states never consume space as visible text; expose them as accessible glyphs with tooltips.
+- Free, locked, auto-hide, and click-through states never consume space as visible text; expose them as accessible glyphs with tooltips.
+- Edge auto-hide docks a floating widget (quota or traffic light) to the nearest horizontal edge of its current monitor work area and clips the sliding surface inside the window bounds so it never leaks onto an adjacent monitor. While collapsed, 10 px of the glass frame plus a 3 px teal (`SignalBrush`) peek handle remain visible and hover-interactive, the drop shadow opacity drops to zero so invisible halo pixels never intercept desktop clicks, hovering slides the widget out over 190 ms with cubic ease-out, and leaving collapses it after a 280 ms debounce. When Windows disables client-area animations or high contrast is active, the slide snaps immediately with zero motion. Edge auto-hide and click-through are mutually exclusive because `WS_EX_TRANSPARENT` prevents hover detection on the peek strip. `Ctrl+Shift+U` recovery disables both and returns the widget to the active monitor.
 - A click opens the quick panel when locked; a double-click opens the dashboard.
 - Use short quota labels: `5H`, `W`, `W·S`, `W·O`, or compact `D`/`M`/duration labels for future windows.
 - Do not show long labels such as “immediate” or “total” inside the widget.
@@ -254,15 +255,28 @@ The sidebar uses a neutral border and one selected surface. Do not add different
 - Show only the provider icon, never icon plus name.
 - Hide the application name in the vertical header to prevent truncation; retain the app icon and state glyph.
 
+### Compact horizontal strip
+
+- Fixed height: 46 px (single glass pill row with 12 px corner radius).
+- Dynamic width measured from pinned providers and formatted countdown text.
+- Leading 15 px activity rings icon with a muted localized `Used` / `Usado` label, followed by one inline segment per pinned provider: 14 px provider SVG, one 34 × 5 px short progress bar showing the tightest active quota window, and monospace percentages with reset countdowns (`3% 2h 35m · 97% 11h 45m`, or grouped pools such as `Gemini 67% 5h · 17% sem | Claude/GPT 0% 5h · 0% sem`).
+- Trailing interaction-state glyph with tooltip and accessible name.
+
+### Compact vertical strip
+
+- Narrow dynamic width (`112–168 px`) with compact dynamic height (`56 px` chrome plus `28 + lines × 13 px` per provider) and 13 px corner radius.
+- Compact header with 14 px rings icon and state glyph only.
+- Each provider renders a 14 px SVG beside a single 5 px short horizontal bar, followed by stacked monospace lines for each window or model pool.
+
 ## 9. Tray menu and quick popup
 
-Right-click does not use the native `ContextMenuStrip`. It opens a 344 px wide WPF popover that shares the widget background, shadow, typography, and radii. Its height is `458`, plus `44` while the widget tab strip is shown and `94` while an update is waiting.
+Right-click does not use the native `ContextMenuStrip`. It opens a 344 px wide WPF popover that shares the widget background, shadow, typography, and radii. Its height is `498`, plus `44` while the widget tab strip is shown and `94` while an update is waiting.
 
 - Header: activity rings, AI Vitals name, `LOCAL · TRAY` eyebrow, and dashboard access.
 - Keep all widget actions in one block.
 - One tab per widget, as a two-segment strip: usage, and the traffic light. The traffic-light tab appears only once a provider integration is enabled in settings, and the strip is hidden entirely while it is not, so a single-widget install keeps its original height.
-- Both tabs carry the same five-action row and the same block below it, so switching tabs never changes the popover height. Usage places its three layout modes there; the traffic light places a read-only state row with a colored dot, the localized state, and the live session count.
-- Quick actions: show, lock, click-through, recover, and move for the usage widget; show, lock, click-through, recover, and settings for the traffic light, which has no separate move action.
+- Both tabs carry the same six-action row and the same block height below it, so switching tabs never changes the popover height. Usage places its five layout modes there across two rows (`Rings`, `Horizontal`, `Vertical`, then `Compact H`, `Compact V`); the traffic light places a read-only state row with a colored dot, the localized state, and the live session count.
+- Quick actions: show, lock, edge auto-hide, click-through, recover, and move for the usage widget; show, lock, edge auto-hide, click-through, recover, and settings for the traffic light, which has no separate move action.
 - Modes, tabs, and themes use segmented controls; only the selected choice receives color.
 - Separate Settings and Exit in the footer.
 - Clicking outside or pressing `Esc` closes the popover.

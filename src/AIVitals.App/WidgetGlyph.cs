@@ -17,9 +17,13 @@ public enum WidgetGlyphKind
     Unlocked,
     ClickThroughOn,
     ClickThroughOff,
+    AutoHideOn,
+    AutoHideOff,
     Rings,
     HorizontalBars,
-    VerticalBars
+    VerticalBars,
+    CompactHorizontal,
+    CompactVertical
 }
 
 public sealed class WidgetGlyph : FrameworkElement
@@ -70,6 +74,10 @@ public sealed class WidgetGlyph : FrameworkElement
             case WidgetGlyphKind.ClickThroughOff:
                 DrawPointer(drawingContext, pen, Kind == WidgetGlyphKind.ClickThroughOn);
                 break;
+            case WidgetGlyphKind.AutoHideOn:
+            case WidgetGlyphKind.AutoHideOff:
+                DrawEdgeAutoHide(drawingContext, pen, Kind == WidgetGlyphKind.AutoHideOn);
+                break;
             case WidgetGlyphKind.Rings:
                 drawingContext.DrawEllipse(null, pen, new WpfPoint(10, 10), 7, 7);
                 drawingContext.DrawEllipse(null, pen, new WpfPoint(10, 10), 3.8, 3.8);
@@ -79,6 +87,12 @@ public sealed class WidgetGlyph : FrameworkElement
                 break;
             case WidgetGlyphKind.VerticalBars:
                 DrawVerticalBars(drawingContext, pen);
+                break;
+            case WidgetGlyphKind.CompactHorizontal:
+                DrawCompactHorizontal(drawingContext, pen);
+                break;
+            case WidgetGlyphKind.CompactVertical:
+                DrawCompactVertical(drawingContext, pen);
                 break;
         }
         drawingContext.Pop();
@@ -155,5 +169,40 @@ public sealed class WidgetGlyph : FrameworkElement
         context.DrawLine(barPen, new WpfPoint(5, 17), new WpfPoint(5, 3));
         context.DrawLine(barPen, new WpfPoint(10, 17), new WpfPoint(10, 6.5));
         context.DrawLine(barPen, new WpfPoint(15, 17), new WpfPoint(15, 10.5));
+    }
+
+    private static void DrawEdgeAutoHide(DrawingContext context, MediaPen pen, bool enabled)
+    {
+        context.DrawLine(pen, new WpfPoint(16.5, 3), new WpfPoint(16.5, 17));
+        context.DrawRoundedRectangle(null, pen, new WpfRect(3, 5.5, 9, 9), 2, 2);
+        if (enabled)
+        {
+            context.DrawLine(pen, new WpfPoint(12.2, 10), new WpfPoint(15.2, 10));
+            context.DrawLine(pen, new WpfPoint(13.5, 8.2), new WpfPoint(15.2, 10));
+            context.DrawLine(pen, new WpfPoint(13.5, 11.8), new WpfPoint(15.2, 10));
+        }
+        else
+        {
+            context.DrawLine(pen, new WpfPoint(3.5, 3.5), new WpfPoint(16.5, 16.5));
+        }
+    }
+
+    private static void DrawCompactHorizontal(DrawingContext context, MediaPen pen)
+    {
+        context.DrawRoundedRectangle(null, pen, new WpfRect(2.2, 6.2, 15.6, 7.6), 3.5, 3.5);
+        var barPen = pen.Clone();
+        barPen.Thickness = 2.2;
+        context.DrawLine(barPen, new WpfPoint(5, 10), new WpfPoint(9.2, 10));
+        context.DrawLine(barPen, new WpfPoint(11.8, 10), new WpfPoint(15, 10));
+    }
+
+    private static void DrawCompactVertical(DrawingContext context, MediaPen pen)
+    {
+        context.DrawRoundedRectangle(null, pen, new WpfRect(6.2, 2.2, 7.6, 15.6), 3.5, 3.5);
+        var barPen = pen.Clone();
+        barPen.Thickness = 2.2;
+        context.DrawLine(barPen, new WpfPoint(8.5, 6.2), new WpfPoint(11.5, 6.2));
+        context.DrawLine(barPen, new WpfPoint(8.5, 10), new WpfPoint(11.5, 10));
+        context.DrawLine(barPen, new WpfPoint(8.5, 13.8), new WpfPoint(11.5, 13.8));
     }
 }

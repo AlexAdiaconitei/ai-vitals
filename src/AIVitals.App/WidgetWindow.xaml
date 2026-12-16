@@ -10,5 +10,5 @@
         ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize" Topmost="True"
         UseLayoutRounding="True" SnapsToDevicePixels="True"
         MouseLeftButtonDown="OnMouseLeftButtonDown">
-    <local:WidgetView />
+    <local:WidgetView x:Name="WidgetContent" />
 </Window>

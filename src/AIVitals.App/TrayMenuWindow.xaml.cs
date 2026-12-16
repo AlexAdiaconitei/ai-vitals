@@ -18,11 +18,13 @@ public partial class TrayMenuWindow : Window
     private readonly Func<Task> _toggleWidget;
     private readonly Func<WidgetVisualMode, Task> _setMode;
     private readonly Func<Task> _toggleLock;
+    private readonly Func<Task> _toggleAutoHide;
     private readonly Func<Task> _toggleClickThrough;
     private readonly Func<Task> _recover;
     private readonly Func<Task> _moveHere;
     private readonly Func<Task> _toggleActivityWidget;
     private readonly Func<Task> _toggleActivityLock;
+    private readonly Func<Task> _toggleActivityAutoHide;
     private readonly Func<Task> _toggleActivityClickThrough;
     private readonly Func<Task> _recoverActivity;
     private readonly Func<AgentActivitySnapshot?> _activitySnapshot;
@@ -36,8 +38,8 @@ public partial class TrayMenuWindow : Window
     private string _theme = "System";
     private AppUpdateStatus? _pendingUpdate;
 
-    private const double CollapsedHeight = 458;
-    private const double HeightWithUpdateBanner = 552;
+    private const double CollapsedHeight = 498;
+    private const double HeightWithUpdateBanner = 592;
 
     /// <summary>The tab strip only exists once a second widget does, so its height is conditional too.</summary>
     private const double TabStripHeight = 44;
@@ -48,11 +50,13 @@ public partial class TrayMenuWindow : Window
         Func<Task> toggleWidget,
         Func<WidgetVisualMode, Task> setMode,
         Func<Task> toggleLock,
+        Func<Task> toggleAutoHide,
         Func<Task> toggleClickThrough,
         Func<Task> recover,
         Func<Task> moveHere,
         Func<Task> toggleActivityWidget,
         Func<Task> toggleActivityLock,
+        Func<Task> toggleActivityAutoHide,
         Func<Task> toggleActivityClickThrough,
         Func<Task> recoverActivity,
         Func<AgentActivitySnapshot?> activitySnapshot,
@@ -65,11 +69,13 @@ public partial class TrayMenuWindow : Window
         _toggleWidget = toggleWidget;
         _setMode = setMode;
         _toggleLock = toggleLock;
+        _toggleAutoHide = toggleAutoHide;
         _toggleClickThrough = toggleClickThrough;
         _recover = recover;
         _moveHere = moveHere;
         _toggleActivityWidget = toggleActivityWidget;
         _toggleActivityLock = toggleActivityLock;
+        _toggleActivityAutoHide = toggleActivityAutoHide;
         _toggleActivityClickThrough = toggleActivityClickThrough;
         _recoverActivity = recoverActivity;
         _activitySnapshot = activitySnapshot;
@@ -145,13 +151,17 @@ public partial class TrayMenuWindow : Window
         ApplyActivityState();
         WidgetVisibilityGlyph.Kind = _widget.IsVisible ? WidgetGlyphKind.Visible : WidgetGlyphKind.Hidden;
         WidgetLockGlyph.Kind = _widget.IsLocked ? WidgetGlyphKind.Locked : WidgetGlyphKind.Unlocked;
+        WidgetAutoHideGlyph.Kind = _widget.AutoHideAtEdge ? WidgetGlyphKind.AutoHideOn : WidgetGlyphKind.AutoHideOff;
         WidgetClickThroughGlyph.Kind = _widget.IsClickThrough ? WidgetGlyphKind.ClickThroughOn : WidgetGlyphKind.ClickThroughOff;
         Select(ToggleWidgetButton, _widget.IsVisible, "SignalBrush");
         Select(LockButton, _widget.IsLocked, "SignalBrush");
+        Select(AutoHideButton, _widget.AutoHideAtEdge, "SignalBrush");
         Select(ClickThroughButton, _widget.IsClickThrough, "SignalBrush");
         Select(RingsButton, _widget.Mode == WidgetVisualMode.Rings, "CodexBrush");
         Select(HorizontalButton, _widget.Mode == WidgetVisualMode.HorizontalBars, "CodexBrush");
         Select(VerticalButton, _widget.Mode == WidgetVisualMode.VerticalBars, "CodexBrush");
+        Select(CompactHorizontalButton, _widget.Mode == WidgetVisualMode.CompactHorizontal, "CodexBrush");
+        Select(CompactVerticalButton, _widget.Mode == WidgetVisualMode.CompactVertical, "CodexBrush");
         Select(LightButton, _theme.Equals("Light", StringComparison.OrdinalIgnoreCase), "WarmBrush");
         Select(DarkButton, _theme.Equals("Dark", StringComparison.OrdinalIgnoreCase), "WarmBrush");
         Select(SystemButton, _theme.Equals("System", StringComparison.OrdinalIgnoreCase), "WarmBrush");
@@ -171,11 +181,13 @@ public partial class TrayMenuWindow : Window
     {
         ActivityVisibilityGlyph.Kind = _activityWidget.IsVisible ? WidgetGlyphKind.Visible : WidgetGlyphKind.Hidden;
         ActivityLockGlyph.Kind = _activityWidget.IsLocked ? WidgetGlyphKind.Locked : WidgetGlyphKind.Unlocked;
+        ActivityAutoHideGlyph.Kind = _activityWidget.AutoHideAtEdge ? WidgetGlyphKind.AutoHideOn : WidgetGlyphKind.AutoHideOff;
         ActivityClickThroughGlyph.Kind = _activityWidget.IsClickThrough
             ? WidgetGlyphKind.ClickThroughOn
             : WidgetGlyphKind.ClickThroughOff;
         Select(ToggleActivityButton, _activityWidget.IsVisible, "SignalBrush");
         Select(ActivityLockButton, _activityWidget.IsLocked, "SignalBrush");
+        Select(ActivityAutoHideButton, _activityWidget.AutoHideAtEdge, "SignalBrush");
         Select(ActivityClickThroughButton, _activityWidget.IsClickThrough, "SignalBrush");
 
         var snapshot = _activitySnapshot();
@@ -217,11 +229,13 @@ public partial class TrayMenuWindow : Window
     private void OnSettings(object sender, RoutedEventArgs e) { Hide(); _openSettings(); }
     private async void OnToggleWidget(object sender, RoutedEventArgs e) { await _toggleWidget(); }
     private async void OnToggleLock(object sender, RoutedEventArgs e) { await _toggleLock(); }
+    private async void OnToggleAutoHide(object sender, RoutedEventArgs e) { await _toggleAutoHide(); }
     private async void OnToggleClickThrough(object sender, RoutedEventArgs e) { await _toggleClickThrough(); }
     private async void OnRecover(object sender, RoutedEventArgs e) { await _recover(); }
     private async void OnMoveHere(object sender, RoutedEventArgs e) { await _moveHere(); }
     private async void OnToggleActivityWidget(object sender, RoutedEventArgs e) { await _toggleActivityWidget(); }
     private async void OnToggleActivityLock(object sender, RoutedEventArgs e) { await _toggleActivityLock(); }
+    private async void OnToggleActivityAutoHide(object sender, RoutedEventArgs e) { await _toggleActivityAutoHide(); }
     private async void OnToggleActivityClickThrough(object sender, RoutedEventArgs e) { await _toggleActivityClickThrough(); }
     private async void OnRecoverActivity(object sender, RoutedEventArgs e) { await _recoverActivity(); }
     private void OnUsageTab(object sender, RoutedEventArgs e) { _activityTabSelected = false; ApplySelectionStates(); }
@@ -229,6 +243,8 @@ public partial class TrayMenuWindow : Window
     private async void OnRings(object sender, RoutedEventArgs e) { await _setMode(WidgetVisualMode.Rings); }
     private async void OnHorizontal(object sender, RoutedEventArgs e) { await _setMode(WidgetVisualMode.HorizontalBars); }
     private async void OnVertical(object sender, RoutedEventArgs e) { await _setMode(WidgetVisualMode.VerticalBars); }
+    private async void OnCompactHorizontal(object sender, RoutedEventArgs e) { await _setMode(WidgetVisualMode.CompactHorizontal); }
+    private async void OnCompactVertical(object sender, RoutedEventArgs e) { await _setMode(WidgetVisualMode.CompactVertical); }
     private async void OnLight(object sender, RoutedEventArgs e) { await _setTheme("Light"); }
     private async void OnDark(object sender, RoutedEventArgs e) { await _setTheme("Dark"); }
     private async void OnSystem(object sender, RoutedEventArgs e) { await _setTheme("System"); }
