@@ -7,6 +7,27 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-16
+
+### Added
+
+- AI Vitals monitors Antigravity quotas through the local `agy` CLI (`agy usage --output-format json` on 1.5.22 and newer, `-p /usage` on 1.1.11 through 1.5.21). Before running `agy`, the adapter checks Windows Credential Manager and the local token files so signed-out machines never open a browser sign-in flow. Polling stops permanently if `agy` attempts to start a model turn.
+- AI Vitals monitors Gemini quotas using local OAuth credentials from `~/.gemini/oauth_creds.json` or OpenCode `auth.json`. The adapter refreshes expired tokens with the client credentials installed alongside Gemini CLI, preserves unknown fields when writing back, and queries per-model quotas from Google Code Assist.
+- The Summary grid, History filters and charts, Connections, Quick status popup, Onboarding, tray tooltip, and floating widget editor now support Codex, Claude Code, Antigravity, and Gemini. History adds a Daily quota period alongside 5-hour and Weekly, and Antigravity and Gemini include SVGL marks and theme-aware brushes.
+- Codex adds a direct HTTP fallback (`https://chatgpt.com/backend-api/wham/usage`) using `auth.json` when the Codex CLI is missing or `codex app-server` cannot start. The adapter also detects API-key authentication and skips spawning `codex app-server` when no ChatGPT session exists.
+
+### Changed
+
+- Claude Code OAuth polling sends a `claude-code` User-Agent header and reads `CLAUDE_CONFIG_DIR` and proxy settings from `settings.json`. It polls every four minutes with exponential backoff, obeys HTTP 429 `Retry-After` headers, and holds rejected tokens for one hour until credentials rotate.
+- Claude Code classifies `user:profile` scope errors and non-subscription auth separately from missing credentials, and maps Enterprise monthly spend quotas when five-hour and weekly windows are absent.
+- The Codex adapter starts `codex app-server` with `-c approval_policy=never -c features.plugins=false`, enforces startup and per-request timeouts, and closes stdin before terminating on shutdown.
+- The Codex adapter classifies 401, 429, and API-key errors with localized health messages and a three-strike auth hold. Its mapper accepts decimal percentages and maps workspace monthly spend caps when standard windows are absent.
+
+### Fixed
+
+- A stale lower Claude Code OAuth reading no longer rolls back a fresher, higher live `statusLine` reading within the same reset window. OAuth rate limits and missing profile scope no longer degrade overall Claude health while the live `statusLine` bridge is reporting.
+- Codex quota observation IDs round reset timestamps to the nearest minute so reset-second jitter across a minute boundary does not create duplicate history rows.
+
 ## [0.4.1] - 2026-11-05
 
 ### Fixed
