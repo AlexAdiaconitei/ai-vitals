@@ -28,10 +28,8 @@ In AI Vitals, the OAuth endpoint is authoritative for quotas. `statusLine` remai
 | Priority | Provider | Proposed source | Windows/data | Notes |
 | --- | --- | --- | --- | --- |
 | High | GitHub Copilot | `https://api.github.com/copilot_internal/user` with the local Copilot/GitHub session | Plan-dependent chat and completion quotas | Normalize `remaining` and `entitlement` to percentage used. Revalidate credential formats for every IDE. |
-| High | Gemini CLI | Local OAuth from `~/.gemini/oauth_creds.json`; refresh through `oauth2.googleapis.com/token`; quotas from `cloudcode-pa.googleapis.com/v1internal:retrieveUserQuota` | Per-model quotas and reset times | Keep model families separate. The endpoint is internal and requires fixture-based contract tests. |
 | Medium | OpenRouter | `https://openrouter.ai/api/v1/credits` and `/api/v1/key` | Used/remaining credit and key limit | Exact account source, but requires a user-provided API key. |
 | Medium | OpenCode | `https://api.opencode.ai/v1/credits`; key from local OpenCode `auth.json` files | Used/total credits | Discover native Windows, Linux, and macOS paths without copying credentials into app storage. |
-| Medium | Codex | `https://chatgpt.com/backend-api/wham/usage` with `~/.codex/auth.json` | Primary and secondary windows | An adapter already exists; apply the same credential reload, deduplication, and last-valid-value pattern used for Claude. |
 | Low | Billing-API-only providers | Official endpoint with an explicit key | Credits, spend, or budget | Do not confuse historical spend with a time-based quota. Obtain consent before storing a key. |
 | Low | Clients without a quota API | Local SQLite/JSONL, read-only | Estimated tokens and cost | Label values as estimated; detect log rotation/truncation and checkpoint by file/inode. |
 

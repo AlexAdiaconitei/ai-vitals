@@ -6,8 +6,7 @@ using System.Windows.Threading;
 using AIVitals.Adapters.Abstractions;
 using AIVitals.Application;
 using AIVitals.Domain;
-// AIVitals.Application shadows the WPF namespace of the same name, so the few WPF types this
-// view model needs are imported by alias rather than by opening System.Windows.
+using MediaBrush = System.Windows.Media.Brush;
 using Visibility = System.Windows.Visibility;
 
 namespace AIVitals.App;
@@ -45,9 +44,91 @@ public sealed record QuotaBandViewModel(
     string ResetText,
     string FreshnessText,
     bool IsActive,
-    bool IsCurrent)
+    bool IsCurrent,
+    MediaBrush AccentBrush)
 {
     public string AccessibleName => $"{RoleText}, {PeriodText}, {UsageText}. {ResetText}. {FreshnessText}.";
+}
+
+public sealed class ProviderCardViewModel : INotifyPropertyChanged
+{
+    private string _observedText = string.Empty;
+    private string _healthText = string.Empty;
+    private string _healthReason = string.Empty;
+    private string _helpText = string.Empty;
+    private MediaBrush _accentBrush;
+    private MediaBrush _logoBrush;
+
+    public ProviderCardViewModel(ProviderDefinition definition)
+    {
+        Definition = definition;
+        ProviderId = definition.Id;
+        DisplayName = definition.DisplayName;
+        LogoSource = ProviderCatalog.LogoUri(definition.Id);
+        _accentBrush = ProviderCatalog.ResolveAccentBrush(definition.Id);
+        _logoBrush = ProviderCatalog.ResolveLogoBrush(definition.Id);
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public ProviderDefinition Definition { get; }
+    public string ProviderId { get; }
+    public string DisplayName { get; }
+    public Uri LogoSource { get; }
+    public MediaBrush AccentBrush { get => _accentBrush; private set => Set(ref _accentBrush, value); }
+    public MediaBrush LogoBrush { get => _logoBrush; private set => Set(ref _logoBrush, value); }
+    public ObservableCollection<QuotaBandViewModel> Bands { get; } = [];
+    public string ObservedText { get => _observedText; private set => Set(ref _observedText, value); }
+    public string HealthText { get => _healthText; private set => Set(ref _healthText, value); }
+    public string HealthReason
+    {
+        get => _healthReason;
+        private set
+        {
+            Set(ref _healthReason, value);
+            OnPropertyChanged(nameof(HealthReasonVisibility));
+        }
+    }
+    public Visibility HealthReasonVisibility =>
+        string.IsNullOrEmpty(_healthReason) ? Visibility.Collapsed : Visibility.Visible;
+    public string HelpText
+    {
+        get => _helpText;
+        private set
+        {
+            Set(ref _helpText, value);
+            OnPropertyChanged(nameof(HelpVisibility));
+        }
+    }
+    public Visibility HelpVisibility =>
+        string.IsNullOrEmpty(_helpText) ? Visibility.Collapsed : Visibility.Visible;
+
+    public void Update(
+        IReadOnlyList<QuotaBandViewModel> bands,
+        string observedText,
+        string healthText,
+        string healthReason,
+        string helpText)
+    {
+        AccentBrush = ProviderCatalog.ResolveAccentBrush(ProviderId);
+        LogoBrush = ProviderCatalog.ResolveLogoBrush(ProviderId);
+        Bands.Clear();
+        foreach (var band in bands) Bands.Add(band);
+        ObservedText = observedText;
+        HealthText = healthText;
+        HealthReason = healthReason;
+        HelpText = helpText;
+    }
+
+    private void Set<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value)) return;
+        field = value;
+        OnPropertyChanged(propertyName);
+    }
+
+    private void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 }
 
 public sealed class MainViewModel : INotifyPropertyChanged
@@ -58,16 +139,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private ObservationQuery _activeHistoryQuery = new(Limit: 10_000);
     private QuotaPeriod _historyPeriod = QuotaPeriod.FiveHours;
     private int _historyRefreshVersion;
-    private string _codexUsageText = "—";
-    private double _codexUsageValue;
-    private string _codexObservedText = string.Empty;
-    private string _codexHealthText = string.Empty;
-    private string _codexHealthReason = string.Empty;
-    private string _claudeUsageText = "—";
-    private double _claudeUsageValue;
-    private string _claudeObservedText = string.Empty;
-    private string _claudeHealthText = string.Empty;
-    private string _claudeHealthReason = string.Empty;
     private string _historyStatus = string.Empty;
     private string _historyProviderCount = "0";
     private string _historySnapshotCount = string.Empty;
@@ -83,6 +154,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         _monitor = monitor;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        foreach (var definition in ProviderCatalog.All)
+            Providers.Add(new ProviderCardViewModel(definition));
+
         _monitor.StateChanged += OnStateChanged;
         _freshnessTimer = new DispatcherTimer(DispatcherPriority.Background)
         {
@@ -95,41 +169,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    public ObservableCollection<ProviderCardViewModel> Providers { get; } = [];
     public ObservableCollection<HistoryRowViewModel> History { get; } = [];
     public ObservableCollection<ActivityPointViewModel> Activity { get; } = [];
     public ObservableCollection<ProviderMetricViewModel> ProviderMetrics { get; } = [];
-    public ObservableCollection<QuotaBandViewModel> CodexBands { get; } = [];
-    public ObservableCollection<QuotaBandViewModel> ClaudeBands { get; } = [];
-    public string CodexUsageText { get => _codexUsageText; private set => Set(ref _codexUsageText, value); }
-    public double CodexUsageValue { get => _codexUsageValue; private set => Set(ref _codexUsageValue, value); }
-    public string CodexObservedText { get => _codexObservedText; private set => Set(ref _codexObservedText, value); }
-    public string CodexHealthText { get => _codexHealthText; private set => Set(ref _codexHealthText, value); }
-    public string CodexHealthReason
-    {
-        get => _codexHealthReason;
-        private set
-        {
-            Set(ref _codexHealthReason, value);
-            OnPropertyChanged(nameof(CodexHealthReasonVisibility));
-        }
-    }
-    public Visibility CodexHealthReasonVisibility =>
-        string.IsNullOrEmpty(_codexHealthReason) ? Visibility.Collapsed : Visibility.Visible;
-    public string ClaudeUsageText { get => _claudeUsageText; private set => Set(ref _claudeUsageText, value); }
-    public double ClaudeUsageValue { get => _claudeUsageValue; private set => Set(ref _claudeUsageValue, value); }
-    public string ClaudeObservedText { get => _claudeObservedText; private set => Set(ref _claudeObservedText, value); }
-    public string ClaudeHealthText { get => _claudeHealthText; private set => Set(ref _claudeHealthText, value); }
-    public string ClaudeHealthReason
-    {
-        get => _claudeHealthReason;
-        private set
-        {
-            Set(ref _claudeHealthReason, value);
-            OnPropertyChanged(nameof(ClaudeHealthReasonVisibility));
-        }
-    }
-    public Visibility ClaudeHealthReasonVisibility =>
-        string.IsNullOrEmpty(_claudeHealthReason) ? Visibility.Collapsed : Visibility.Visible;
     public string HistoryStatus { get => _historyStatus; private set => Set(ref _historyStatus, value); }
     public string HistoryProviderCount { get => _historyProviderCount; private set => Set(ref _historyProviderCount, value); }
     public string HistorySnapshotCount { get => _historySnapshotCount; private set => Set(ref _historySnapshotCount, value); }
@@ -167,7 +210,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         foreach (var provider in analytics.Providers)
             ProviderMetrics.Add(new ProviderMetricViewModel(
                 provider.ProviderId,
-                ProviderName(provider.ProviderId),
+                ProviderCatalog.DisplayName(provider.ProviderId),
                 provider.Average,
                 provider.Latest,
                 provider.Peak,
@@ -178,22 +221,28 @@ public sealed class MainViewModel : INotifyPropertyChanged
         HistoryProviderCount = analytics.ProviderCount.ToString("N0", Culture(language));
         HistorySnapshotCount = string.Format(Culture(language), T(language, "HistorySnapshots"), analytics.SnapshotCount);
         HistoryAverage = analytics.SnapshotCount == 0 ? "—" : $"{analytics.AverageUsage:0.#}%";
-        HistoryPeakProvider = ProviderName(analytics.PeakProviderId);
+        HistoryPeakProvider = ProviderCatalog.DisplayName(analytics.PeakProviderId);
         HistoryPeakValue = analytics.PeakProviderId is null
             ? T(language, "HistoryNoData")
             : string.Format(Culture(language), T(language, "HistoryPeakValue"), analytics.PeakUsage);
-        HistoryCurrentProvider = ProviderName(analytics.CurrentProviderId);
+        HistoryCurrentProvider = ProviderCatalog.DisplayName(analytics.CurrentProviderId);
         HistoryCurrentValue = analytics.CurrentProviderId is null
             ? T(language, "HistoryNoData")
             : string.Format(Culture(language), T(language, "HistoryCurrentValue"), analytics.CurrentUsage);
         HistoryVolatility = analytics.SnapshotCount == 0 ? "—"
             : string.Format(Culture(language), T(language, "HistoryVolatilityValue"), analytics.AverageVolatility);
+        var periodKey = _historyPeriod switch
+        {
+            QuotaPeriod.Weekly => "HistoryWeeklyQuota",
+            QuotaPeriod.Daily => "HistoryDailyQuota",
+            _ => "HistoryFiveHourQuota"
+        };
         HistoryTrendTitle = string.Format(
             Culture(language),
             T(language, "HistoryTrendTitle"),
             RangeLabel(lastDays, language),
             BucketLabel(bucket),
-            T(language, _historyPeriod == QuotaPeriod.Weekly ? "HistoryWeeklyQuota" : "HistoryFiveHourQuota"));
+            T(language, periodKey));
         HistoryStatus = observations.Count == 0
             ? T(language, "HistoryEmpty")
             : string.Format(Culture(language), T(language, "HistoryCount"), observations.Count);
@@ -236,42 +285,28 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         var now = _timeProvider.GetUtcNow();
         var language = state.Preferences.Language;
-        var codexBands = ProjectBands(state, "codex", now, language);
-        var claudeBands = ProjectBands(state, "claude-code", now, language);
-        Replace(CodexBands, codexBands);
-        Replace(ClaudeBands, claudeBands);
 
-        state.LatestByProvider.TryGetValue("codex", out var codex);
-        var codexPrimary = SelectPrimary(codexBands);
-        CodexUsageText = codexPrimary?.UsageText ?? "—";
-        CodexUsageValue = codexPrimary?.UsageValue ?? 0;
-        CodexObservedText = FormatObserved(
-            codexPrimary,
-            codex,
-            T(language, "WaitingReading"),
-            T(language, "WaitingReading"),
-            language);
-        CodexHealthText = FormatHealth(state.AdapterHealth, "codex", codexPrimary, T(language, "StatusStarting"), language);
-        CodexHealthReason = HealthReason(state, "codex", language);
+        foreach (var card in Providers)
+        {
+            var accentBrush = ProviderCatalog.ResolveAccentBrush(card.ProviderId);
+            var bands = ProjectBands(state, card.ProviderId, now, language, accentBrush);
+            state.LatestByProvider.TryGetValue(card.ProviderId, out var latest);
+            var primary = SelectPrimary(bands);
+            var helpText = card.Definition.HelpTextKey is { } helpKey ? T(language, helpKey) : string.Empty;
+            card.Update(
+                bands,
+                FormatObserved(primary, latest, T(language, "WaitingReading"), T(language, "WaitingReading"), language),
+                FormatHealth(state.AdapterHealth, card.ProviderId, primary, T(language, card.Definition.DefaultStatusKey), language),
+                HealthReason(state, card.ProviderId, language),
+                helpText);
+        }
 
-        state.LatestByProvider.TryGetValue("claude-code", out var claude);
-        var claudePrimary = SelectPrimary(claudeBands);
-        ClaudeUsageText = claudePrimary?.UsageText ?? "—";
-        ClaudeUsageValue = claudePrimary?.UsageValue ?? 0;
-        ClaudeObservedText = FormatObserved(
-            claudePrimary,
-            claude,
-            T(language, "WaitingReading"),
-            T(language, "WaitingReading"),
-            language);
-        ClaudeHealthText = FormatHealth(state.AdapterHealth, "claude-code", claudePrimary, T(language, "StatusNoActivity"), language);
-        ClaudeHealthReason = HealthReason(state, "claude-code", language);
         if (string.IsNullOrEmpty(HistoryStatus)) HistoryStatus = T(language, "HistoryPrompt");
         OnPropertyChanged(nameof(WidgetPreferences));
     }
 
     private static HistoryRowViewModel ToHistoryRow(UsageObservation observation, string language) => new(
-        observation.ProviderId == "claude-code" ? "Claude Code" : "Codex",
+        ProviderCatalog.DisplayName(observation.ProviderId),
         observation.Capability switch
         {
             UsageCapability.QuotaWindow => T(language, "CapabilityQuota"),
@@ -340,14 +375,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _ => T(language, "AllTime")
     };
 
-    private static string ProviderName(string? providerId) => providerId switch
-    {
-        "codex" => "Codex",
-        "claude-code" => "Claude Code",
-        null => "—",
-        _ => providerId
-    };
-
     private static string FormatObserved(
         QuotaBandViewModel? band,
         UsageObservation? observation,
@@ -364,7 +391,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         UsageMonitorState state,
         string providerId,
         DateTimeOffset now,
-        string language)
+        string language,
+        MediaBrush accentBrush)
     {
         if (!state.LatestQuotaByProvider.TryGetValue(providerId, out var observations)) return [];
         return QuotaBandProjection.Project(observations, now)
@@ -374,8 +402,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 band.Kind == QuotaBandKind.Immediate ? T(language, "RoleImmediate") : T(language, "RoleTotal"),
                 PeriodText(band, language),
                 band.IsActive ? $"{band.UsedPercentage:0.#}%" : "0%",
-                // The meter mirrors the percentage instead of collapsing to zero when the
-                // reading is stale; FreshnessText is what says how old the value is.
                 band.IsActive ? Math.Clamp((double)band.UsedPercentage, 0, 100) : 0,
                 ResetText(band, now, language),
                 !band.IsActive
@@ -387,7 +413,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
                         band.UsedPercentage,
                         band.Observation.ObservedAtUtc.ToLocalTime().ToString("HH:mm")),
                 band.IsActive,
-                band.IsCurrent))
+                band.IsCurrent,
+                accentBrush))
             .ToArray();
     }
 
@@ -408,13 +435,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private static string PeriodText(QuotaBandSnapshot band, string language)
     {
         var period = PeriodText(band.Period, band.Duration, language);
-        return QuotaSourceMetadata.Variant(band.Observation.Source) switch
-        {
-            "apps" => $"{period} · Apps",
-            "sonnet" => $"{period} · Sonnet",
-            "opus" => $"{period} · Opus",
-            _ => period
-        };
+        var variantLabel = ProviderCatalog.FormatVariantLabel(QuotaSourceMetadata.Variant(band.Observation.Source));
+        return string.IsNullOrEmpty(variantLabel) ? period : $"{period} · {variantLabel}";
     }
 
     private static string ResetText(QuotaBandSnapshot band, DateTimeOffset now, string language)
@@ -437,12 +459,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
         return string.Format(T(language, "StaleData"), observation.ObservedAtUtc.ToLocalTime().ToString("dd MMM HH:mm", Culture(language)));
     }
 
-    private static void Replace<T>(ObservableCollection<T> target, IEnumerable<T> source)
-    {
-        target.Clear();
-        foreach (var item in source) target.Add(item);
-    }
-
     private static string FormatHealth(
         IReadOnlyDictionary<string, AdapterHealth> healthByAdapter,
         string adapterId,
@@ -460,10 +476,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
             }
             : "● " + fallback;
 
-    /// <summary>
-    /// Why an adapter reports the health it reports. A reading that stopped moving looks exactly
-    /// like one that has nothing new to say, so the reason is what tells the two apart.
-    /// </summary>
     private static string HealthReason(UsageMonitorState state, string adapterId, string language) =>
         state.AdapterHealthDetail.TryGetValue(adapterId, out var code)
             ? UiLanguageCatalog.HealthDetail(language, code) ?? string.Empty

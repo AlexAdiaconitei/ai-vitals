@@ -54,6 +54,34 @@ public sealed class HistoryAnalyticsTests
     }
 
     [Fact]
+    public void Gemini_daily_model_quotas_project_most_constrained_value_into_daily_history()
+    {
+        var analytics = HistoryAnalytics.Build(
+            [
+                Observation("gemini", 25, TimeSpan.FromDays(1), Now.AddHours(12), "gemini:oauth:rate-limit:model:flash", Now),
+                Observation("gemini", 62, TimeSpan.FromDays(1), Now.AddHours(12), "gemini:oauth:rate-limit:model:pro", Now.AddSeconds(1))
+            ],
+            TimeSpan.FromMinutes(5),
+            QuotaPeriod.Daily);
+
+        Assert.Equal(62, Assert.Single(analytics.Points).Value);
+    }
+
+    [Fact]
+    public void Antigravity_third_party_weekly_quota_does_not_replace_primary_weekly_quota()
+    {
+        var analytics = HistoryAnalytics.Build(
+            [
+                Observation("antigravity", 14, TimeSpan.FromDays(7), Now.AddDays(5), "antigravity:cli:rate-limit:seven-day", Now),
+                Observation("antigravity", 82, TimeSpan.FromDays(7), Now.AddDays(5), "antigravity:cli:rate-limit:seven-day-3p", Now.AddSeconds(1))
+            ],
+            TimeSpan.FromMinutes(5),
+            QuotaPeriod.Weekly);
+
+        Assert.Equal(14, Assert.Single(analytics.Points).Value);
+    }
+
+    [Fact]
     public void Weekly_reset_keeps_the_latest_reading_in_each_bucket_including_a_lower_value()
     {
         var analytics = HistoryAnalytics.Build(

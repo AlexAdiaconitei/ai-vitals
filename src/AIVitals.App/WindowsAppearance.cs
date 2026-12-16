@@ -49,6 +49,8 @@ internal static class WindowsAppearance
             Set(resources, "CodexSurfaceBrush", WpfSystemColors.ControlColor);
             Set(resources, "WarmBrush", WpfSystemColors.HotTrackColor);
             Set(resources, "ClaudeBrandBrush", WpfSystemColors.HotTrackColor);
+            Set(resources, "AntigravityBrush", WpfSystemColors.HighlightColor);
+            Set(resources, "GeminiBrush", WpfSystemColors.HighlightColor);
             Set(resources, "ButtonBrush", WpfSystemColors.ControlColor);
             Set(resources, "DangerBrush", WpfSystemColors.HighlightColor);
             Set(resources, "ActivityRedBrush", WpfSystemColors.WindowTextColor);
@@ -79,6 +81,8 @@ internal static class WindowsAppearance
             Set(resources, "CodexSurfaceBrush", "#DCEAFF");
             Set(resources, "WarmBrush", "#965300");
             Set(resources, "ClaudeBrandBrush", "#A94F36");
+            Set(resources, "AntigravityBrush", "#6B3FD9");
+            Set(resources, "GeminiBrush", "#0F825A");
             Set(resources, "ButtonBrush", "#DDE7F1");
             Set(resources, "DangerBrush", "#A33141");
             Set(resources, "ActivityRedBrush", "#B42334");
@@ -109,6 +113,8 @@ internal static class WindowsAppearance
             Set(resources, "CodexSurfaceBrush", "#102A4A");
             Set(resources, "WarmBrush", "#FF9B2F");
             Set(resources, "ClaudeBrandBrush", "#D97757");
+            Set(resources, "AntigravityBrush", "#A57BFF");
+            Set(resources, "GeminiBrush", "#34D399");
             Set(resources, "ButtonBrush", "#14263C");
             Set(resources, "DangerBrush", "#FF9B9B");
             Set(resources, "ActivityRedBrush", "#FF5D68");

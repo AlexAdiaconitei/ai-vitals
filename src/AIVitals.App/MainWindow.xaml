@@ -264,8 +264,8 @@
                 <Grid>
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="8" /><RowDefinition Height="8" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <TextBlock Text="{Binding PeriodText}" FontWeight="SemiBold" />
-                    <TextBlock HorizontalAlignment="Right" Text="{Binding UsageText}" FontFamily="Cascadia Mono, Consolas" FontSize="25" FontWeight="Bold" />
-                    <local:UsageMeter Grid.Row="2" Height="8" Value="{Binding UsageValue}" SignalBrush="{DynamicResource CodexBrush}" TrackBrush="{DynamicResource LineBrush}" />
+                    <TextBlock HorizontalAlignment="Right" Text="{Binding UsageText}" FontFamily="Cascadia Mono, Consolas" FontSize="25" FontWeight="Bold" Foreground="{Binding AccentBrush}" />
+                    <local:UsageMeter Grid.Row="2" Height="8" Value="{Binding UsageValue}" SignalBrush="{Binding AccentBrush}" TrackBrush="{DynamicResource LineBrush}" />
                     <TextBlock Grid.Row="3" Margin="0,8,0,0" Text="{Binding ResetText}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
                     <TextBlock Grid.Row="3" Margin="0,8,0,0" HorizontalAlignment="Right" Text="{Binding FreshnessText}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
                 </Grid>
@@ -333,234 +333,43 @@
 
             <TabItem>
                 <TabItem.Header><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE80F;" /><TextBlock VerticalAlignment="Center" Text="{DynamicResource SummaryTab}" /></StackPanel></TabItem.Header>
-                <Grid>
-                <Grid Visibility="Collapsed">
-                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="18" /><RowDefinition Height="*" /><RowDefinition Height="16" /><RowDefinition Height="150" /></Grid.RowDefinitions>
-                    <Grid>
-                        <StackPanel>
-                            <TextBlock Text="{DynamicResource PopupTitle}" FontSize="28" FontWeight="SemiBold" />
-                            <TextBlock Margin="0,4,0,0" Text="{DynamicResource HeaderDescription}" Foreground="{DynamicResource MutedTextBrush}" />
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid Grid.Row="2">
-                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
-                        <Border Style="{StaticResource PanelCard}">
-                            <Grid>
-                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="14" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                                <Grid>
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="52" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <Border Width="42" Height="42" CornerRadius="21" Background="{DynamicResource SelectionBrush}" BorderBrush="{DynamicResource SignalBrush}" BorderThickness="1">
-                                        <TextBlock Text="C" HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Cascadia Mono, Consolas" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource SignalBrush}" />
-                                    </Border>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="Codex" FontSize="21" FontWeight="SemiBold" />
-                                        <TextBlock Text="{DynamicResource Quotas}" FontFamily="Cascadia Mono, Consolas" FontSize="9" Foreground="{DynamicResource MutedTextBrush}" />
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding CodexHealthText}" FontFamily="Cascadia Mono, Consolas" FontSize="9" Foreground="{DynamicResource SignalBrush}" />
-                                </Grid>
-                                <ItemsControl Grid.Row="2" ItemsSource="{Binding CodexBands}" ItemTemplate="{StaticResource QuotaBandTemplate}" />
-                                <TextBlock Grid.Row="3" Margin="0,6,0,0" HorizontalAlignment="Right" Text="{Binding CodexObservedText}" Foreground="{DynamicResource MutedTextBrush}" />
-                            </Grid>
-                        </Border>
-
-                        <Border Grid.Column="2" Style="{StaticResource PanelCard}">
-                            <Grid>
-                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="14" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                                <Grid>
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="52" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <Border Width="42" Height="42" CornerRadius="21" Background="{DynamicResource WarmSurfaceBrush}" BorderBrush="{DynamicResource WarmBrush}" BorderThickness="1">
-                                        <TextBlock Text="CC" HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Cascadia Mono, Consolas" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource WarmBrush}" />
-                                    </Border>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="Claude Code" FontSize="21" FontWeight="SemiBold" />
-                                        <TextBlock Text="{DynamicResource Quotas}" FontFamily="Cascadia Mono, Consolas" FontSize="9" Foreground="{DynamicResource MutedTextBrush}" />
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding ClaudeHealthText}" FontFamily="Cascadia Mono, Consolas" FontSize="9" Foreground="{DynamicResource WarmBrush}" />
-                                </Grid>
-                                <ItemsControl Grid.Row="2" ItemsSource="{Binding ClaudeBands}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border Margin="0,0,0,10" Padding="14,11" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="7" AutomationProperties.Name="{Binding AccessibleName}">
-                                                <Grid>
-                                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="8" /><RowDefinition Height="8" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                                                    <TextBlock Text="{Binding PeriodText}" FontWeight="SemiBold" />
-                                                    <TextBlock HorizontalAlignment="Right" Text="{Binding UsageText}" FontFamily="Cascadia Mono, Consolas" FontSize="25" FontWeight="Bold" />
-                                                    <local:UsageMeter Grid.Row="2" Height="8" Value="{Binding UsageValue}" SignalBrush="{DynamicResource WarmBrush}" TrackBrush="{DynamicResource LineBrush}" />
-                                                    <TextBlock Grid.Row="3" Margin="0,8,0,0" Text="{Binding ResetText}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
-                                                    <TextBlock Grid.Row="3" Margin="0,8,0,0" HorizontalAlignment="Right" Text="{Binding FreshnessText}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
-                                                </Grid>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <TextBlock Grid.Row="3" Margin="0,6,0,0" HorizontalAlignment="Right" Text="{Binding ClaudeObservedText}" Foreground="{DynamicResource MutedTextBrush}" />
-                            </Grid>
-                        </Border>
-                    </Grid>
-
-                    <Grid Grid.Row="4">
-                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
-                        <Border Style="{StaticResource PanelCard}">
-                            <Grid><StackPanel><TextBlock Text="{DynamicResource DataControl}" FontSize="18" FontWeight="SemiBold" /><TextBlock Margin="0,7,0,0" Text="{DynamicResource PrivacyDescription}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel><TextBlock HorizontalAlignment="Right" VerticalAlignment="Bottom" Text="SQLite · JSON" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource SignalBrush}" /></Grid>
-                        </Border>
-                        <Border Grid.Column="2" Style="{StaticResource PanelCard}">
-                            <Grid><StackPanel><TextBlock Text="{DynamicResource WidgetEditor}" FontSize="18" FontWeight="SemiBold" /><TextBlock Margin="0,7,0,0" Text="{DynamicResource WidgetDescription}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel><Button HorizontalAlignment="Right" VerticalAlignment="Bottom" Style="{StaticResource ActionButton}" Content="{DynamicResource MoveToCurrentDisplay}" Click="OnMoveWidgetHere" /></Grid>
-                        </Border>
-                    </Grid>
-                </Grid>
-
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <Grid Margin="0,0,4,4">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="0" />
-                            <RowDefinition Height="0" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="0" />
-                            <RowDefinition Height="0" />
-                            <RowDefinition Height="0" />
-                            <RowDefinition Height="0" />
-                        </Grid.RowDefinitions>
-
-                        <Grid Visibility="Collapsed">
-                            <StackPanel>
-                                <TextBlock Text="{DynamicResource SummaryTab}" FontSize="25" FontWeight="SemiBold" />
-                                <TextBlock Margin="0,3,0,0" Text="{DynamicResource DashboardSubtitle}" Foreground="{DynamicResource MutedTextBrush}" />
-                            </StackPanel>
-                            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                <StackPanel Margin="0,0,4,0" VerticalAlignment="Center">
-                                    <TextBlock HorizontalAlignment="Right" Text="{DynamicResource LastUpdateLabel}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
-                                    <TextBlock HorizontalAlignment="Right" Text="{Binding HistoryStatus}" FontSize="10" Foreground="{DynamicResource TextBrush}" />
-                                </StackPanel>
-                                <Button Style="{StaticResource IconButton}" Click="OnRefreshHistory" AutomationProperties.Name="{DynamicResource Refresh}">
-                                    <TextBlock Style="{StaticResource FluentIcon}" Text="&#xE72C;" />
-                                </Button>
-                            </StackPanel>
-                        </Grid>
-
-                        <Grid Grid.Row="2">
-                            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="14" /><ColumnDefinition /></Grid.ColumnDefinitions>
-                            <Border Style="{StaticResource DashboardCard}" BorderBrush="{DynamicResource CodexBrush}">
-                                <Grid>
-                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="12" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <ItemsControl Margin="0,0,4,4" ItemsSource="{Binding Providers}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,14,14" Style="{StaticResource DashboardCard}" BorderBrush="{Binding AccentBrush}">
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="58" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                        <local:SvgLogo Width="43" Height="43" HorizontalAlignment="Left"
-                                                       Source="Assets/Providers/codex-dark.svg" Tint="{DynamicResource CodexBrush}" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="Codex" FontSize="20" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding CodexHealthText}" FontSize="11" Foreground="{DynamicResource CodexBrush}" />
-                                        </StackPanel>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="12" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="58" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                            <local:SvgLogo Width="43" Height="43" HorizontalAlignment="Left"
+                                                           Source="{Binding LogoSource}" Tint="{Binding LogoBrush}" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding DisplayName}" FontSize="20" FontWeight="SemiBold" />
+                                                    <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" FontSize="14" Text="ⓘ" Foreground="{DynamicResource MutedTextBrush}" Visibility="{Binding HelpVisibility}" AutomationProperties.HelpText="{Binding HelpText}">
+                                                        <TextBlock.ToolTip><ToolTip><TextBlock MaxWidth="340" TextWrapping="Wrap" Text="{Binding HelpText}" /></ToolTip></TextBlock.ToolTip>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding HealthText}" FontSize="11" Foreground="{Binding AccentBrush}" />
+                                                <TextBlock Margin="0,3,0,0" Text="{Binding HealthReason}" Visibility="{Binding HealthReasonVisibility}" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <ItemsControl Grid.Row="2" ItemsSource="{Binding Bands}" ItemTemplate="{StaticResource QuotaBandTemplate}" />
+                                        <Grid Grid.Row="3" Margin="0,2,0,0">
+                                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource FluentIcon}" FontSize="12" Text="&#xE823;" /><TextBlock Margin="7,0,0,0" Text="{Binding ObservedText}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel>
+                                        </Grid>
                                     </Grid>
-                                    <ItemsControl Grid.Row="2" ItemsSource="{Binding CodexBands}" ItemTemplate="{StaticResource QuotaBandTemplate}" />
-                                    <Grid Grid.Row="3" Margin="0,2,0,0">
-                                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource FluentIcon}" FontSize="12" Text="&#xE823;" /><TextBlock Margin="7,0,0,0" Text="{Binding CodexObservedText}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel>
-                                    </Grid>
-                                </Grid>
-                            </Border>
-
-                            <Border Grid.Column="2" Style="{StaticResource DashboardCard}" BorderBrush="{DynamicResource WarmBrush}">
-                                <Grid>
-                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="12" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="58" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                        <local:SvgLogo Width="43" Height="43" HorizontalAlignment="Left"
-                                                       Source="Assets/Providers/claude-ai.svg" Tint="{DynamicResource ClaudeBrandBrush}" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock FontSize="20" FontWeight="SemiBold" AutomationProperties.HelpText="{DynamicResource ClaudeQuotaRefreshHelp}">
-                                                <TextBlock.ToolTip><ToolTip><TextBlock MaxWidth="340" TextWrapping="Wrap" Text="{DynamicResource ClaudeQuotaRefreshHelp}" /></ToolTip></TextBlock.ToolTip>
-                                                <Run Text="Claude Code" /><Run Text=" ⓘ" Foreground="{DynamicResource MutedTextBrush}" />
-                                            </TextBlock>
-                                            <TextBlock Text="{Binding ClaudeHealthText}" FontSize="11" Foreground="{DynamicResource WarmBrush}" />
-                                        </StackPanel>
-                                    </Grid>
-                                    <ItemsControl Grid.Row="2" ItemsSource="{Binding ClaudeBands}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Border Margin="0,0,0,10" Padding="14,11" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="7">
-                                                    <Grid>
-                                                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="8" /><RowDefinition Height="8" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                                                        <TextBlock Text="{Binding PeriodText}" FontWeight="SemiBold" />
-                                                        <TextBlock HorizontalAlignment="Right" Text="{Binding UsageText}" FontFamily="Cascadia Mono, Consolas" FontSize="25" FontWeight="Bold" Foreground="{DynamicResource WarmBrush}" />
-                                                        <local:UsageMeter Grid.Row="2" Height="8" Value="{Binding UsageValue}" SignalBrush="{DynamicResource WarmBrush}" TrackBrush="{DynamicResource LineBrush}" />
-                                                        <TextBlock Grid.Row="3" Margin="0,8,0,0" Text="{Binding ResetText}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
-                                                        <TextBlock Grid.Row="3" Margin="0,8,0,0" HorizontalAlignment="Right" Text="{Binding FreshnessText}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
-                                                    </Grid>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                    <Grid Grid.Row="3" Margin="0,2,0,0">
-                                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource FluentIcon}" FontSize="12" Text="&#xE823;" /><TextBlock Margin="7,0,0,0" Text="{Binding ClaudeObservedText}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel>
-                                    </Grid>
-                                </Grid>
-                            </Border>
-                        </Grid>
-
-                        <Grid Grid.Row="4" Visibility="Collapsed">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="1.9*" /><ColumnDefinition Width="14" /><ColumnDefinition Width=".9*" /></Grid.ColumnDefinitions>
-                            <Border Style="{StaticResource DashboardCard}">
-                                <Grid>
-                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                                    <Grid>
-                                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource FluentIcon}" Text="&#xE9D2;" Foreground="{DynamicResource TextBrush}" /><TextBlock Margin="9,0,0,0" Text="{DynamicResource UsageHistoryTitle}" FontSize="15" FontWeight="SemiBold" /></StackPanel>
-                                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                                            <Rectangle Width="8" Height="8" RadiusX="2" RadiusY="2" Fill="{DynamicResource CodexBrush}" /><TextBlock Margin="5,0,12,0" Text="Codex" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
-                                            <Rectangle Width="8" Height="8" RadiusX="2" RadiusY="2" Fill="{DynamicResource WarmBrush}" /><TextBlock Margin="5,0,0,0" Text="Claude" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
-                                        </StackPanel>
-                                    </Grid>
-                                    <local:UsageActivityChart Grid.Row="1" Margin="0,10,0,0" ItemsSource="{Binding Activity}" CodexBrush="{DynamicResource CodexBrush}" ClaudeBrush="{DynamicResource WarmBrush}" GridBrush="{DynamicResource LineBrush}" LabelBrush="{DynamicResource MutedTextBrush}" EmptyText="{DynamicResource HistoryEmptyShort}" />
-                                    <TextBlock Grid.Row="2" HorizontalAlignment="Right" Text="{DynamicResource QuotaChartCaption}" FontSize="9" Foreground="{DynamicResource MutedTextBrush}" />
-                                </Grid>
-                            </Border>
-
-                            <Border Grid.Column="2" Style="{StaticResource DashboardCard}">
-                                <Grid>
-                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="12" /><RowDefinition Height="Auto" /><RowDefinition Height="10" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource FluentIcon}" Text="&#xECA5;" Foreground="{DynamicResource TextBrush}" /><TextBlock Margin="9,0,0,0" Text="{DynamicResource WidgetPreviewTitle}" FontSize="15" FontWeight="SemiBold" /></StackPanel>
-                                    <Border Grid.Row="2" Padding="12" CornerRadius="6" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
-                                        <Grid><TextBlock Text="Codex" FontSize="11" /><TextBlock HorizontalAlignment="Right" Text="{Binding CodexUsageText}" FontFamily="Cascadia Mono, Consolas" FontWeight="Bold" Foreground="{DynamicResource CodexBrush}" /><local:UsageMeter Margin="0,22,0,0" Height="6" Value="{Binding CodexUsageValue}" SignalBrush="{DynamicResource CodexBrush}" TrackBrush="{DynamicResource LineBrush}" /></Grid>
-                                    </Border>
-                                    <Border Grid.Row="4" Padding="12" CornerRadius="6" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
-                                        <Grid><TextBlock Text="Claude Code" FontSize="11" /><TextBlock HorizontalAlignment="Right" Text="{Binding ClaudeUsageText}" FontFamily="Cascadia Mono, Consolas" FontWeight="Bold" Foreground="{DynamicResource WarmBrush}" /><local:UsageMeter Margin="0,22,0,0" Height="6" Value="{Binding ClaudeUsageValue}" SignalBrush="{DynamicResource WarmBrush}" TrackBrush="{DynamicResource LineBrush}" /></Grid>
-                                    </Border>
-                                    <Button Grid.Row="6" Margin="0,10,0,0" Style="{StaticResource ActionButton}" Click="OnOpenWidgetEditor">
-                                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource FluentIcon}" FontSize="13" Text="&#xE710;" /><TextBlock Margin="7,0,0,0" Text="{DynamicResource ConfigureWidget}" /></StackPanel>
-                                    </Button>
-                                </Grid>
-                            </Border>
-                        </Grid>
-
-                        <Grid Grid.Row="6" Visibility="Collapsed">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*" /><ColumnDefinition Width="14" /><ColumnDefinition /></Grid.ColumnDefinitions>
-                            <Border Style="{StaticResource DashboardCard}" Padding="0">
-                                <Grid>
-                                    <Grid.RowDefinitions><RowDefinition Height="48" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                                    <StackPanel Margin="16,0" Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Style="{StaticResource FluentIcon}" Text="&#xE823;" Foreground="{DynamicResource TextBrush}" /><TextBlock Margin="9,0,0,0" Text="{DynamicResource RecentObservations}" FontSize="15" FontWeight="SemiBold" /></StackPanel>
-                                    <DataGrid Grid.Row="1" ItemsSource="{Binding History}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" Background="Transparent" RowBackground="Transparent">
-                                        <DataGrid.Columns>
-                                            <DataGridTextColumn Header="{DynamicResource HistoryProvider}" Binding="{Binding Provider}" Width="120" />
-                                <DataGridTextColumn Header="{DynamicResource HistorySummary}" Binding="{Binding Summary}" Width="*" />
-                                            <DataGridTextColumn Header="{DynamicResource HistoryTime}" Binding="{Binding Observed}" Width="170" />
-                                        </DataGrid.Columns>
-                                    </DataGrid>
-                                </Grid>
-                            </Border>
-                            <Border Grid.Column="2" Style="{StaticResource DashboardCard}">
-                                <Grid>
-                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="16" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource FluentIcon}" Text="&#xE968;" Foreground="{DynamicResource TextBrush}" /><TextBlock Margin="9,0,0,0" Text="{DynamicResource AdapterStatusTitle}" FontSize="15" FontWeight="SemiBold" /></StackPanel>
-                                    <StackPanel Grid.Row="2">
-                                        <Border Padding="12" CornerRadius="6" Background="{DynamicResource SurfaceBrush}"><StackPanel><Grid><StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{DynamicResource CodexBrush}" /><TextBlock Margin="10,0,0,0" Text="Codex local adapter" /></StackPanel><TextBlock HorizontalAlignment="Right" Text="{Binding CodexHealthText}" FontSize="9" Foreground="{DynamicResource CodexBrush}" /></Grid><TextBlock Margin="0,5,0,0" Text="{Binding CodexHealthReason}" Visibility="{Binding CodexHealthReasonVisibility}" TextWrapping="Wrap" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel></Border>
-                                        <Border Margin="0,9,0,0" Padding="12" CornerRadius="6" Background="{DynamicResource SurfaceBrush}"><StackPanel><Grid><StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{DynamicResource WarmBrush}" /><TextBlock Margin="10,0,0,0" Text="Claude Code" /></StackPanel><TextBlock HorizontalAlignment="Right" Text="{Binding ClaudeHealthText}" FontSize="9" Foreground="{DynamicResource WarmBrush}" /></Grid><TextBlock Margin="0,5,0,0" Text="{Binding ClaudeHealthReason}" Visibility="{Binding ClaudeHealthReasonVisibility}" TextWrapping="Wrap" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel></Border>
-                                        <Border Margin="0,9,0,0" Padding="12" CornerRadius="6" Background="{DynamicResource SurfaceBrush}"><Grid><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource FluentIcon}" FontSize="13" Text="&#xE74E;" Foreground="{DynamicResource SignalBrush}" /><TextBlock Margin="10,0,0,0" Text="{DynamicResource LocalStorageLabel}" /></StackPanel><TextBlock HorizontalAlignment="Right" Text="SQLite" FontFamily="Cascadia Mono, Consolas" FontSize="10" Foreground="{DynamicResource SignalBrush}" /></Grid></Border>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                        </Grid>
-                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </ScrollViewer>
-                </Grid>
             </TabItem>
 
             <TabItem>
@@ -586,8 +395,12 @@
                                 <TextBlock Margin="0,3,0,0" Text="{DynamicResource HistoryPageSubtitle}" Foreground="{DynamicResource MutedTextBrush}" />
                             </StackPanel>
                             <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                <ComboBox x:Name="ProviderFilter" Width="150" SelectedIndex="0" AutomationProperties.Name="{DynamicResource ProviderFilterAccessibleName}">
-                                    <ComboBoxItem Content="{DynamicResource AllProviders}" Tag="" /><ComboBoxItem Content="Codex" Tag="codex" /><ComboBoxItem Content="Claude Code" Tag="claude-code" />
+                                <ComboBox x:Name="ProviderFilter" Width="165" SelectedIndex="0" AutomationProperties.Name="{DynamicResource ProviderFilterAccessibleName}">
+                                    <ComboBoxItem Content="{DynamicResource AllProviders}" Tag="" />
+                                    <ComboBoxItem Content="Codex" Tag="codex" />
+                                    <ComboBoxItem Content="Claude Code" Tag="claude-code" />
+                                    <ComboBoxItem Content="Antigravity" Tag="antigravity" />
+                                    <ComboBoxItem Content="Gemini" Tag="gemini" />
                                 </ComboBox>
                                 <ComboBox x:Name="RangeFilter" Width="165" Margin="8,0,0,0" SelectedIndex="2" AutomationProperties.Name="{DynamicResource RangeFilterAccessibleName}">
                                     <ComboBoxItem Content="{DynamicResource Last24Hours}" Tag="1" /><ComboBoxItem Content="{DynamicResource Last7Days}" Tag="7" /><ComboBoxItem Content="{DynamicResource Last30Days}" Tag="30" /><ComboBoxItem Content="{DynamicResource AllTime}" Tag="0" />
@@ -619,23 +432,29 @@
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Rectangle Width="4" Height="17" RadiusX="2" RadiusY="2" Fill="{DynamicResource SignalBrush}" /><TextBlock Margin="9,0,0,0" Text="{Binding HistoryTrendTitle}" FontSize="14" FontWeight="SemiBold" /></StackPanel>
                                     <ComboBox x:Name="QuotaPeriodFilter" HorizontalAlignment="Right" Width="150" SelectedIndex="0" SelectionChanged="OnQuotaPeriodChanged" AutomationProperties.Name="{DynamicResource QuotaPeriodFilterAccessibleName}">
                                         <ComboBoxItem Content="{DynamicResource HistoryFiveHourQuota}" Tag="FiveHours" />
+                                        <ComboBoxItem Content="{DynamicResource HistoryDailyQuota}" Tag="Daily" />
                                         <ComboBoxItem Content="{DynamicResource HistoryWeeklyQuota}" Tag="Weekly" />
                                     </ComboBox>
                                 </Grid>
                                 <Grid Grid.Row="1" Margin="0,8,0,0">
-                                    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal"><Rectangle Width="8" Height="8" RadiusX="2" RadiusY="2" Fill="{DynamicResource CodexBrush}" /><TextBlock Margin="5,0,12,0" Text="Codex" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" /><Rectangle Width="8" Height="8" RadiusX="2" RadiusY="2" Fill="{DynamicResource WarmBrush}" /><TextBlock Margin="5,0,0,0" Text="Claude Code" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel>
+                                    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                        <Rectangle Width="8" Height="8" RadiusX="2" RadiusY="2" Fill="{DynamicResource CodexBrush}" /><TextBlock Margin="5,0,12,0" Text="Codex" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
+                                        <Rectangle Width="8" Height="8" RadiusX="2" RadiusY="2" Fill="{DynamicResource WarmBrush}" /><TextBlock Margin="5,0,12,0" Text="Claude Code" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
+                                        <Rectangle Width="8" Height="8" RadiusX="2" RadiusY="2" Fill="{DynamicResource AntigravityBrush}" /><TextBlock Margin="5,0,12,0" Text="Antigravity" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
+                                        <Rectangle Width="8" Height="8" RadiusX="2" RadiusY="2" Fill="{DynamicResource GeminiBrush}" /><TextBlock Margin="5,0,0,0" Text="Gemini" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
+                                    </StackPanel>
                                 </Grid>
-                                <local:UsageActivityChart Grid.Row="2" Margin="0,12,0,0" ItemsSource="{Binding Activity}" CodexBrush="{DynamicResource CodexBrush}" ClaudeBrush="{DynamicResource WarmBrush}" GridBrush="{DynamicResource LineBrush}" LabelBrush="{DynamicResource MutedTextBrush}" EmptyText="{DynamicResource HistoryEmptyShort}" />
+                                <local:UsageActivityChart Grid.Row="2" Margin="0,12,0,0" ItemsSource="{Binding Activity}" CodexBrush="{DynamicResource CodexBrush}" ClaudeBrush="{DynamicResource WarmBrush}" AntigravityBrush="{DynamicResource AntigravityBrush}" GeminiBrush="{DynamicResource GeminiBrush}" GridBrush="{DynamicResource LineBrush}" LabelBrush="{DynamicResource MutedTextBrush}" EmptyText="{DynamicResource HistoryEmptyShort}" />
                             </Grid>
                         </Border>
 
                         <Grid Grid.Row="6">
                             <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
                             <Border Style="{StaticResource DashboardCard}">
-                                <Grid><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions><StackPanel><TextBlock Text="{DynamicResource HistoryComparisonTitle}" FontSize="14" FontWeight="SemiBold" /><TextBlock Margin="0,3,0,0" Text="{DynamicResource HistoryComparisonSubtitle}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel><local:ProviderComparisonChart Grid.Row="1" Margin="0,10,0,0" ItemsSource="{Binding ProviderMetrics}" CodexBrush="{DynamicResource CodexBrush}" ClaudeBrush="{DynamicResource WarmBrush}" LabelBrush="{DynamicResource MutedTextBrush}" /></Grid>
+                                <Grid><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions><StackPanel><TextBlock Text="{DynamicResource HistoryComparisonTitle}" FontSize="14" FontWeight="SemiBold" /><TextBlock Margin="0,3,0,0" Text="{DynamicResource HistoryComparisonSubtitle}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel><local:ProviderComparisonChart Grid.Row="1" Margin="0,10,0,0" ItemsSource="{Binding ProviderMetrics}" CodexBrush="{DynamicResource CodexBrush}" ClaudeBrush="{DynamicResource WarmBrush}" AntigravityBrush="{DynamicResource AntigravityBrush}" GeminiBrush="{DynamicResource GeminiBrush}" LabelBrush="{DynamicResource MutedTextBrush}" /></Grid>
                             </Border>
                             <Border Grid.Column="2" Style="{StaticResource DashboardCard}">
-                                <Grid><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions><StackPanel><TextBlock Text="{DynamicResource HistoryShareTitle}" FontSize="14" FontWeight="SemiBold" /><TextBlock Margin="0,3,0,0" Text="{DynamicResource HistoryShareSubtitle}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel><local:UsageShareChart Grid.Row="1" Margin="0,10,0,0" ItemsSource="{Binding ProviderMetrics}" CodexBrush="{DynamicResource CodexBrush}" ClaudeBrush="{DynamicResource WarmBrush}" LabelBrush="{DynamicResource MutedTextBrush}" /></Grid>
+                                <Grid><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions><StackPanel><TextBlock Text="{DynamicResource HistoryShareTitle}" FontSize="14" FontWeight="SemiBold" /><TextBlock Margin="0,3,0,0" Text="{DynamicResource HistoryShareSubtitle}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" /></StackPanel><local:UsageShareChart Grid.Row="1" Margin="0,10,0,0" ItemsSource="{Binding ProviderMetrics}" CodexBrush="{DynamicResource CodexBrush}" ClaudeBrush="{DynamicResource WarmBrush}" AntigravityBrush="{DynamicResource AntigravityBrush}" GeminiBrush="{DynamicResource GeminiBrush}" LabelBrush="{DynamicResource MutedTextBrush}" /></Grid>
                             </Border>
                         </Grid>
 
@@ -664,31 +483,26 @@
                 <StackPanel MaxWidth="900" Margin="0,0,12,18" HorizontalAlignment="Left">
                     <TextBlock Text="{DynamicResource LocalConnections}" FontSize="28" FontWeight="SemiBold" />
                     <TextBlock Margin="0,5,0,20" Text="{DynamicResource ConnectionsDescription}" Foreground="{DynamicResource MutedTextBrush}" />
-                    <Border Style="{StaticResource PanelCard}">
-                        <Grid>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="64" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <local:SvgLogo Width="40" Height="40" Source="Assets/Providers/codex-dark.svg" Tint="{DynamicResource CodexBrush}" />
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="Codex" FontSize="18" FontWeight="SemiBold" />
-                                <TextBlock Margin="0,4,0,0" Text="{DynamicResource ProviderUsageDescription}" Foreground="{DynamicResource MutedTextBrush}" />
-                                <TextBlock Margin="0,4,0,0" Text="{Binding CodexHealthText}" FontSize="10" Foreground="{DynamicResource CodexBrush}" />
-                            </StackPanel>
-                            <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{DynamicResource AutomaticDetection}" Foreground="{DynamicResource SignalBrush}" />
-                        </Grid>
-                    </Border>
-                    <Border Margin="0,14,0,0" Style="{StaticResource PanelCard}">
-                        <Grid>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="64" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <local:SvgLogo Width="40" Height="40" Source="Assets/Providers/claude-ai.svg" Tint="{DynamicResource ClaudeBrandBrush}" />
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="Claude Code" FontSize="18" FontWeight="SemiBold" />
-                                <TextBlock Margin="0,4,0,0" Text="{DynamicResource ProviderUsageDescription}" Foreground="{DynamicResource MutedTextBrush}" />
-                                <TextBlock Margin="0,6,12,0" MaxWidth="520" HorizontalAlignment="Left" TextWrapping="Wrap" Text="{DynamicResource ClaudeQuotaRefreshHelp}" Foreground="{DynamicResource MutedTextBrush}" />
-                                <TextBlock Margin="0,4,0,0" Text="{Binding ClaudeHealthText}" FontSize="10" Foreground="{DynamicResource WarmBrush}" />
-                            </StackPanel>
-                            <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{DynamicResource AutomaticDetection}" Foreground="{DynamicResource SignalBrush}" />
-                        </Grid>
-                    </Border>
+                    <ItemsControl ItemsSource="{Binding Providers}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,0,14" Style="{StaticResource PanelCard}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="64" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <local:SvgLogo Width="40" Height="40" Source="{Binding LogoSource}" Tint="{Binding LogoBrush}" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding DisplayName}" FontSize="18" FontWeight="SemiBold" />
+                                            <TextBlock Margin="0,4,0,0" Text="{DynamicResource ProviderUsageDescription}" Foreground="{DynamicResource MutedTextBrush}" />
+                                            <TextBlock Margin="0,6,12,0" MaxWidth="520" HorizontalAlignment="Left" TextWrapping="Wrap" Text="{Binding HelpText}" Visibility="{Binding HelpVisibility}" Foreground="{DynamicResource MutedTextBrush}" />
+                                            <TextBlock Margin="0,4,0,0" Text="{Binding HealthText}" FontSize="10" Foreground="{Binding AccentBrush}" />
+                                            <TextBlock Margin="0,3,12,0" MaxWidth="520" HorizontalAlignment="Left" TextWrapping="Wrap" Text="{Binding HealthReason}" Visibility="{Binding HealthReasonVisibility}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{DynamicResource AutomaticDetection}" Foreground="{DynamicResource SignalBrush}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                     <Border x:Name="PausedThreadsCard" Margin="0,14,0,0" Style="{StaticResource PanelCard}">
                         <Border.Resources><BooleanToVisibilityConverter x:Key="BoolToVisibility" /></Border.Resources>
                         <StackPanel>
@@ -756,12 +570,18 @@
                             <TextBlock Margin="0,12,0,4" Text="{DynamicResource PinnedConnections}" FontWeight="SemiBold" />
                             <TextBlock Text="{DynamicResource ProviderOrderHelp}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" />
                             <Grid x:Name="ProviderOrderGrid" Margin="0,7,0,0">
-                                <Grid.RowDefinitions><RowDefinition Height="42" /><RowDefinition Height="42" /></Grid.RowDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="42" /><RowDefinition Height="42" /><RowDefinition Height="42" /><RowDefinition Height="42" /></Grid.RowDefinitions>
                                 <Border x:Name="CodexProviderRow" Grid.Row="0" Margin="0,0,0,4" Padding="10,0" CornerRadius="7" Background="{DynamicResource WidgetSurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
                                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><CheckBox x:Name="PinCodex" Margin="0" VerticalAlignment="Center" Style="{StaticResource WidgetSwitch}" Content="Codex" Click="OnWidgetPreviewInputChanged" /><StackPanel Grid.Column="1" Orientation="Horizontal"><Button Width="30" Height="28" Margin="0,0,4,0" Padding="0" Style="{StaticResource ActionButton}" Tag="codex" Click="OnMoveProviderUp"><TextBlock Style="{StaticResource FluentIcon}" FontSize="11" Text="&#xE74A;" /></Button><Button Width="30" Height="28" Margin="0" Padding="0" Style="{StaticResource ActionButton}" Tag="codex" Click="OnMoveProviderDown"><TextBlock Style="{StaticResource FluentIcon}" FontSize="11" Text="&#xE74B;" /></Button></StackPanel></Grid>
                                 </Border>
                                 <Border x:Name="ClaudeProviderRow" Grid.Row="1" Margin="0,0,0,4" Padding="10,0" CornerRadius="7" Background="{DynamicResource WidgetSurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
                                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><CheckBox x:Name="PinClaude" Margin="0" VerticalAlignment="Center" Style="{StaticResource WidgetSwitch}" Content="Claude Code" Click="OnWidgetPreviewInputChanged" /><StackPanel Grid.Column="1" Orientation="Horizontal"><Button Width="30" Height="28" Margin="0,0,4,0" Padding="0" Style="{StaticResource ActionButton}" Tag="claude-code" Click="OnMoveProviderUp"><TextBlock Style="{StaticResource FluentIcon}" FontSize="11" Text="&#xE74A;" /></Button><Button Width="30" Height="28" Margin="0" Padding="0" Style="{StaticResource ActionButton}" Tag="claude-code" Click="OnMoveProviderDown"><TextBlock Style="{StaticResource FluentIcon}" FontSize="11" Text="&#xE74B;" /></Button></StackPanel></Grid>
+                                </Border>
+                                <Border x:Name="AntigravityProviderRow" Grid.Row="2" Margin="0,0,0,4" Padding="10,0" CornerRadius="7" Background="{DynamicResource WidgetSurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><CheckBox x:Name="PinAntigravity" Margin="0" VerticalAlignment="Center" Style="{StaticResource WidgetSwitch}" Content="Antigravity" Click="OnWidgetPreviewInputChanged" /><StackPanel Grid.Column="1" Orientation="Horizontal"><Button Width="30" Height="28" Margin="0,0,4,0" Padding="0" Style="{StaticResource ActionButton}" Tag="antigravity" Click="OnMoveProviderUp"><TextBlock Style="{StaticResource FluentIcon}" FontSize="11" Text="&#xE74A;" /></Button><Button Width="30" Height="28" Margin="0" Padding="0" Style="{StaticResource ActionButton}" Tag="antigravity" Click="OnMoveProviderDown"><TextBlock Style="{StaticResource FluentIcon}" FontSize="11" Text="&#xE74B;" /></Button></StackPanel></Grid>
+                                </Border>
+                                <Border x:Name="GeminiProviderRow" Grid.Row="3" Margin="0,0,0,4" Padding="10,0" CornerRadius="7" Background="{DynamicResource WidgetSurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><CheckBox x:Name="PinGemini" Margin="0" VerticalAlignment="Center" Style="{StaticResource WidgetSwitch}" Content="Gemini" Click="OnWidgetPreviewInputChanged" /><StackPanel Grid.Column="1" Orientation="Horizontal"><Button Width="30" Height="28" Margin="0,0,4,0" Padding="0" Style="{StaticResource ActionButton}" Tag="gemini" Click="OnMoveProviderUp"><TextBlock Style="{StaticResource FluentIcon}" FontSize="11" Text="&#xE74A;" /></Button><Button Width="30" Height="28" Margin="0" Padding="0" Style="{StaticResource ActionButton}" Tag="gemini" Click="OnMoveProviderDown"><TextBlock Style="{StaticResource FluentIcon}" FontSize="11" Text="&#xE74B;" /></Button></StackPanel></Grid>
                                 </Border>
                             </Grid>
                             <WrapPanel Margin="0,18,0,0"><Button Style="{StaticResource PrimaryButton}" Content="{DynamicResource SaveWidget}" Click="OnSaveWidget" /><Button Style="{StaticResource ActionButton}" Content="{DynamicResource MoveToCurrentDisplay}" Click="OnMoveWidgetHere" /><Button Style="{StaticResource ActionButton}" Content="{DynamicResource RecoverPosition}" Click="OnRecoverWidget" /></WrapPanel>

@@ -31,6 +31,14 @@ public sealed class UsageActivityChart : FrameworkElement
         nameof(ClaudeBrush), typeof(Brush), typeof(UsageActivityChart),
         new FrameworkPropertyMetadata(Brushes.DarkOrange, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    public static readonly DependencyProperty AntigravityBrushProperty = DependencyProperty.Register(
+        nameof(AntigravityBrush), typeof(Brush), typeof(UsageActivityChart),
+        new FrameworkPropertyMetadata(Brushes.MediumPurple, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty GeminiBrushProperty = DependencyProperty.Register(
+        nameof(GeminiBrush), typeof(Brush), typeof(UsageActivityChart),
+        new FrameworkPropertyMetadata(Brushes.MediumSeaGreen, FrameworkPropertyMetadataOptions.AffectsRender));
+
     public static readonly DependencyProperty GridBrushProperty = DependencyProperty.Register(
         nameof(GridBrush), typeof(Brush), typeof(UsageActivityChart),
         new FrameworkPropertyMetadata(Brushes.SlateGray, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -51,6 +59,8 @@ public sealed class UsageActivityChart : FrameworkElement
 
     public Brush CodexBrush { get => (Brush)GetValue(CodexBrushProperty); set => SetValue(CodexBrushProperty, value); }
     public Brush ClaudeBrush { get => (Brush)GetValue(ClaudeBrushProperty); set => SetValue(ClaudeBrushProperty, value); }
+    public Brush AntigravityBrush { get => (Brush)GetValue(AntigravityBrushProperty); set => SetValue(AntigravityBrushProperty, value); }
+    public Brush GeminiBrush { get => (Brush)GetValue(GeminiBrushProperty); set => SetValue(GeminiBrushProperty, value); }
     public Brush GridBrush { get => (Brush)GetValue(GridBrushProperty); set => SetValue(GridBrushProperty, value); }
     public Brush LabelBrush { get => (Brush)GetValue(LabelBrushProperty); set => SetValue(LabelBrushProperty, value); }
     public string EmptyText { get => (string)GetValue(EmptyTextProperty); set => SetValue(EmptyTextProperty, value); }
@@ -95,6 +105,8 @@ public sealed class UsageActivityChart : FrameworkElement
 
         DrawSeries(drawingContext, points, "codex", CodexBrush, plot, minimum, maximum);
         DrawSeries(drawingContext, points, "claude-code", ClaudeBrush, plot, minimum, maximum);
+        DrawSeries(drawingContext, points, "antigravity", AntigravityBrush, plot, minimum, maximum);
+        DrawSeries(drawingContext, points, "gemini", GeminiBrush, plot, minimum, maximum);
 
         for (var index = 0; index < 5; index++)
         {

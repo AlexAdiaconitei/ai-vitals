@@ -47,6 +47,8 @@
     <ProjectReference Include="..\AIVitals.Platform.Windows\AIVitals.Platform.Windows.csproj" />
     <ProjectReference Include="$(ClaudeCodeStatusLineProject)" ReferenceOutputAssembly="false" />
     <ProjectReference Include="$(AgentActivityHookProject)" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\AIVitals.Adapters.Antigravity\AIVitals.Adapters.Antigravity.csproj" />
+    <ProjectReference Include="..\AIVitals.Adapters.Gemini\AIVitals.Adapters.Gemini.csproj" />
   </ItemGroup>
 
   <Target Name="CopyClaudeCodeStatusLineToBuildOutput" AfterTargets="Build">
@@ -54,21 +56,13 @@
       <ClaudeCodeStatusLineBuildFiles Include="$(ClaudeCodeStatusLineOutput)**\*" />
       <AgentActivityHookBuildFiles Include="$(AgentActivityHookOutput)**\*" />
     </ItemGroup>
-    <Copy SourceFiles="@(ClaudeCodeStatusLineBuildFiles)"
-          DestinationFiles="@(ClaudeCodeStatusLineBuildFiles->'$(TargetDir)statusline\%(RecursiveDir)%(Filename)%(Extension)')"
-          SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(AgentActivityHookBuildFiles)"
-          DestinationFiles="@(AgentActivityHookBuildFiles->'$(TargetDir)statusline\%(RecursiveDir)%(Filename)%(Extension)')"
-          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(ClaudeCodeStatusLineBuildFiles)" DestinationFiles="@(ClaudeCodeStatusLineBuildFiles->'$(TargetDir)statusline\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(AgentActivityHookBuildFiles)" DestinationFiles="@(AgentActivityHookBuildFiles->'$(TargetDir)statusline\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
 
   <Target Name="PublishClaudeCodeStatusLine" AfterTargets="Publish">
-    <MSBuild Projects="$(ClaudeCodeStatusLineProject)"
-             Targets="Publish"
-             Properties="Configuration=$(Configuration);RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=$(SelfContained);PublishDir=$(PublishDir)statusline\" />
-    <MSBuild Projects="$(AgentActivityHookProject)"
-             Targets="Publish"
-             Properties="Configuration=$(Configuration);RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=$(SelfContained);PublishDir=$(PublishDir)statusline\" />
+    <MSBuild Projects="$(ClaudeCodeStatusLineProject)" Targets="Publish" Properties="Configuration=$(Configuration);RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=$(SelfContained);PublishDir=$(PublishDir)statusline\" />
+    <MSBuild Projects="$(AgentActivityHookProject)" Targets="Publish" Properties="Configuration=$(Configuration);RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=$(SelfContained);PublishDir=$(PublishDir)statusline\" />
   </Target>
 
 </Project>

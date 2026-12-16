@@ -4,8 +4,10 @@ using System.Text.Json;
 using System.Windows.Threading;
 using AIVitals.AgentActivity;
 using AIVitals.Adapters.Abstractions;
+using AIVitals.Adapters.Antigravity;
 using AIVitals.Adapters.ClaudeCode;
 using AIVitals.Adapters.Codex;
+using AIVitals.Adapters.Gemini;
 using AIVitals.Application;
 using AIVitals.Infrastructure;
 using AIVitals.Platform.Windows;
@@ -135,7 +137,13 @@ public partial class App : System.Windows.Application
             paths.EnsureCreated();
 
             _monitor = new UsageMonitorService(
-                new IUsageAdapter[] { new CodexUsageAdapter(), new ClaudeCodeUsageAdapter() },
+                new IUsageAdapter[]
+                {
+                    new CodexUsageAdapter(),
+                    new ClaudeCodeUsageAdapter(),
+                    new AntigravityUsageAdapter(),
+                    new GeminiUsageAdapter()
+                },
                 new SqliteObservationRepository(paths.DatabasePath),
                 new JsonPreferencesStore(paths.PreferencesPath));
 
@@ -804,22 +812,9 @@ public partial class App : System.Windows.Application
         }
     }
 
-    private static string ProviderLabel(string providerId) => providerId == "claude-code" ? "Claude" : "Codex";
+    private static string ProviderLabel(string providerId) => ProviderCatalog.TrayName(providerId);
 
-    private static string QuotaLabel(QuotaBandSnapshot band) => band.Period switch
-    {
-        QuotaPeriod.FiveHours => "5H",
-        QuotaPeriod.Daily => "D",
-        QuotaPeriod.Weekly => QuotaSourceMetadata.Variant(band.Observation.Source) switch
-        {
-            "apps" => "W·A",
-            "sonnet" => "W·S",
-            "opus" => "W·O",
-            _ => "W"
-        },
-        QuotaPeriod.Monthly => "M",
-        _ => "Q"
-    };
+    private static string QuotaLabel(QuotaBandSnapshot band) => ProviderCatalog.ShortQuotaLabel(band);
 
     private string Text(string key) => UiLanguageCatalog.Get(_monitor?.State.Preferences.Language, key);
 

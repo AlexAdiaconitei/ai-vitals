@@ -37,6 +37,17 @@ public sealed class BrandLogoRenderingTests
         Assert.InRange((int)pixels[(40 * 256 + 77) * 4 + 3], 108, 112);
     });
 
+    [Theory]
+    [InlineData("Providers/antigravity.svg")]
+    [InlineData("Providers/gemini.svg")]
+    public void New_provider_svgs_render_and_support_tinting(string asset) => OnSta(() =>
+    {
+        var logo = new SvgLogo { Width = 64, Height = 64, Tint = Media.Brushes.Magenta };
+        logo.Source = Asset(asset);
+        var pixels = Render(logo);
+        Assert.True(CountColour(pixels, 255, 0, 255) > 500);
+    });
+
     private static Uri Asset(string name) => new($"pack://application:,,,/AIVitals.App;component/Assets/{name}");
 
     private static byte[] Render(System.Windows.FrameworkElement logo)

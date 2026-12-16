@@ -31,6 +31,14 @@ public abstract class HistoryMetricsChart : FrameworkElement
         nameof(ClaudeBrush), typeof(Brush), typeof(HistoryMetricsChart),
         new FrameworkPropertyMetadata(Brushes.DarkOrange, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    public static readonly DependencyProperty AntigravityBrushProperty = DependencyProperty.Register(
+        nameof(AntigravityBrush), typeof(Brush), typeof(HistoryMetricsChart),
+        new FrameworkPropertyMetadata(Brushes.MediumPurple, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty GeminiBrushProperty = DependencyProperty.Register(
+        nameof(GeminiBrush), typeof(Brush), typeof(HistoryMetricsChart),
+        new FrameworkPropertyMetadata(Brushes.MediumSeaGreen, FrameworkPropertyMetadataOptions.AffectsRender));
+
     public static readonly DependencyProperty LabelBrushProperty = DependencyProperty.Register(
         nameof(LabelBrush), typeof(Brush), typeof(HistoryMetricsChart),
         new FrameworkPropertyMetadata(Brushes.LightGray, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -43,13 +51,20 @@ public abstract class HistoryMetricsChart : FrameworkElement
 
     public Brush CodexBrush { get => (Brush)GetValue(CodexBrushProperty); set => SetValue(CodexBrushProperty, value); }
     public Brush ClaudeBrush { get => (Brush)GetValue(ClaudeBrushProperty); set => SetValue(ClaudeBrushProperty, value); }
+    public Brush AntigravityBrush { get => (Brush)GetValue(AntigravityBrushProperty); set => SetValue(AntigravityBrushProperty, value); }
+    public Brush GeminiBrush { get => (Brush)GetValue(GeminiBrushProperty); set => SetValue(GeminiBrushProperty, value); }
     public Brush LabelBrush { get => (Brush)GetValue(LabelBrushProperty); set => SetValue(LabelBrushProperty, value); }
 
     protected ProviderMetricViewModel[] Metrics =>
         ItemsSource?.Cast<object>().OfType<ProviderMetricViewModel>().ToArray() ?? [];
 
-    protected Brush ProviderBrush(string providerId) =>
-        providerId.Equals("claude-code", StringComparison.OrdinalIgnoreCase) ? ClaudeBrush : CodexBrush;
+    protected Brush ProviderBrush(string providerId) => providerId.ToLowerInvariant() switch
+    {
+        "claude-code" => ClaudeBrush,
+        "antigravity" => AntigravityBrush,
+        "gemini" => GeminiBrush,
+        _ => CodexBrush
+    };
 
     protected static FormattedText Text(string value, double size, Brush brush, double dpi, FontWeight? weight = null) =>
         new(
@@ -155,13 +170,15 @@ public sealed class UsageShareChart : HistoryMetricsChart
         context.DrawText(totalText, new Point(center.X - totalText.Width / 2, center.Y - totalText.Height / 2));
 
         var legendX = Math.Max(center.X + radius + 26, ActualWidth * .57);
+        var rowHeight = metrics.Length > 3 ? 29d : 34d;
+        var startY = Math.Max(14d, (ActualHeight - metrics.Length * rowHeight) / 2d);
         for (var index = 0; index < metrics.Length; index++)
         {
             var metric = metrics[index];
-            var y = 34 + index * 34;
+            var y = startY + index * rowHeight;
             context.DrawRoundedRectangle(ProviderBrush(metric.ProviderId), null, new Rect(legendX, y + 3, 9, 9), 2, 2);
             context.DrawText(Text(metric.Provider, 10, LabelBrush, dpi, FontWeights.SemiBold), new Point(legendX + 16, y));
-            context.DrawText(Text($"{metric.Share:0.#}%", 10, LabelBrush, dpi), new Point(legendX + 16, y + 15));
+            context.DrawText(Text($"{metric.Share:0.#}%", 10, LabelBrush, dpi), new Point(legendX + 16, y + 13));
         }
     }
 

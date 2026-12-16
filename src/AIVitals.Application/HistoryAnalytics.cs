@@ -51,14 +51,24 @@ public static class HistoryAnalytics
             })
             .Select(group =>
             {
-                // Evaluate at the reading's own instant: a later bucket sample may be after its reset.
-                var primary = group
+                var projected = group
                     .SelectMany(item => QuotaBandProjection.Project([item], item.ObservedAtUtc))
-                    .Where(item => item.Period == period && item.IsActive &&
-                        QuotaSourceMetadata.Variant(item.Observation.Source) is null)
+                    .Where(item => item.Period == period && item.IsActive)
+                    .ToArray();
+                var primary = projected
+                    .Where(item => QuotaSourceMetadata.Variant(item.Observation.Source) is null)
                     .OrderByDescending(item => item.Observation.ObservedAtUtc)
                     .ThenByDescending(item => item.Observation.Source.Contains(":oauth:", StringComparison.OrdinalIgnoreCase))
                     .FirstOrDefault();
+                if (primary is null &&
+                    group.Key.ProviderId.Equals("gemini", StringComparison.OrdinalIgnoreCase))
+                {
+                    primary = projected
+                        .OrderByDescending(item => item.UsedPercentage)
+                        .ThenByDescending(item => item.Observation.ObservedAtUtc)
+                        .FirstOrDefault();
+                }
+
                 return primary is null
                     ? null
                     : new HistoryTrendPoint(group.Key.ProviderId, primary.Observation.ObservedAtUtc, (double)primary.UsedPercentage);

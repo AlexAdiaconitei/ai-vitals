@@ -23,6 +23,8 @@
     <ProjectReference Include="..\..\src\AIVitals.Adapters.ClaudeCode\AIVitals.Adapters.ClaudeCode.csproj" />
     <ProjectReference Include="..\..\src\AIVitals.Adapters.Codex\AIVitals.Adapters.Codex.csproj" />
     <ProjectReference Include="..\..\src\AIVitals.Adapters.Fake\AIVitals.Adapters.Fake.csproj" />
+    <ProjectReference Include="..\..\src\AIVitals.Adapters.Antigravity\AIVitals.Adapters.Antigravity.csproj" />
+    <ProjectReference Include="..\..\src\AIVitals.Adapters.Gemini\AIVitals.Adapters.Gemini.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -38,22 +38,12 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <DataTemplate x:Key="CodexPopupBand">
+        <DataTemplate x:Key="PopupBand">
             <Grid Margin="0,7,0,3">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="7" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <TextBlock Text="{Binding PeriodText}" FontSize="12" FontWeight="SemiBold" />
-                <TextBlock HorizontalAlignment="Right" Text="{Binding UsageText}" FontFamily="Cascadia Mono, Consolas" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource CodexBrush}" />
-                <local:UsageMeter Grid.Row="1" Height="7" Value="{Binding UsageValue}" SignalBrush="{DynamicResource CodexBrush}" TrackBrush="{DynamicResource LineBrush}" />
-                <TextBlock Grid.Row="2" Margin="0,5,0,0" Text="{Binding ResetText}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
-                <TextBlock Grid.Row="2" Margin="0,5,0,0" HorizontalAlignment="Right" Text="{Binding FreshnessText}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
-            </Grid>
-        </DataTemplate>
-        <DataTemplate x:Key="ClaudePopupBand">
-            <Grid Margin="0,7,0,3">
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="7" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <TextBlock Text="{Binding PeriodText}" FontSize="12" FontWeight="SemiBold" />
-                <TextBlock HorizontalAlignment="Right" Text="{Binding UsageText}" FontFamily="Cascadia Mono, Consolas" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource WarmBrush}" />
-                <local:UsageMeter Grid.Row="1" Height="7" Value="{Binding UsageValue}" SignalBrush="{DynamicResource WarmBrush}" TrackBrush="{DynamicResource LineBrush}" />
+                <TextBlock HorizontalAlignment="Right" Text="{Binding UsageText}" FontFamily="Cascadia Mono, Consolas" FontSize="17" FontWeight="Bold" Foreground="{Binding AccentBrush}" />
+                <local:UsageMeter Grid.Row="1" Height="7" Value="{Binding UsageValue}" SignalBrush="{Binding AccentBrush}" TrackBrush="{DynamicResource LineBrush}" />
                 <TextBlock Grid.Row="2" Margin="0,5,0,0" Text="{Binding ResetText}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
                 <TextBlock Grid.Row="2" Margin="0,5,0,0" HorizontalAlignment="Right" Text="{Binding FreshnessText}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
             </Grid>
@@ -91,32 +81,29 @@
                                     Content="{DynamicResource UpdateInstallAndRestart}" Click="OnApplyUpdate" />
                         </StackPanel>
                     </Border>
-                    <Border Padding="14" CornerRadius="9" Background="{DynamicResource WidgetSurfaceBrush}" BorderBrush="{DynamicResource CodexBrush}" BorderThickness="1,1,1,2">
-                        <StackPanel>
-                            <Grid>
-                                <StackPanel Orientation="Horizontal"><local:SvgLogo Width="23" Height="23" Source="Assets/Providers/codex-dark.svg" Tint="{DynamicResource CodexBrush}" /><StackPanel Margin="10,0,0,0"><TextBlock Text="Codex" FontSize="16" FontWeight="SemiBold" /><TextBlock Text="{Binding CodexHealthText}" FontSize="10" Foreground="{DynamicResource CodexBrush}" /></StackPanel></StackPanel>
-                            </Grid>
-                            <ItemsControl ItemsSource="{Binding CodexBands}" ItemTemplate="{StaticResource CodexPopupBand}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Margin="0,10,0,0" Padding="14" CornerRadius="9" Background="{DynamicResource WidgetSurfaceBrush}" BorderBrush="{DynamicResource WarmBrush}" BorderThickness="1,1,1,2">
-                        <StackPanel>
-                            <Grid>
-                                <StackPanel Orientation="Horizontal">
-                                    <local:SvgLogo Width="23" Height="23" Source="Assets/Providers/claude-ai.svg" Tint="{DynamicResource ClaudeBrandBrush}" />
-                                    <StackPanel Margin="10,0,0,0">
-                                        <TextBlock FontSize="16" FontWeight="SemiBold" AutomationProperties.HelpText="{DynamicResource ClaudeQuotaRefreshHelp}">
-                                            <TextBlock.ToolTip><ToolTip><TextBlock MaxWidth="340" TextWrapping="Wrap" Text="{DynamicResource ClaudeQuotaRefreshHelp}" /></ToolTip></TextBlock.ToolTip>
-                                            <Run Text="Claude Code" /><Run Text=" ⓘ" Foreground="{DynamicResource MutedTextBrush}" />
-                                        </TextBlock>
-                                        <TextBlock Text="{Binding ClaudeHealthText}" FontSize="10" Foreground="{DynamicResource WarmBrush}" />
+                    <ItemsControl ItemsSource="{Binding Providers}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,0,10" Padding="14" CornerRadius="9" Background="{DynamicResource WidgetSurfaceBrush}" BorderBrush="{Binding AccentBrush}" BorderThickness="1,1,1,2">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <local:SvgLogo Width="23" Height="23" Source="{Binding LogoSource}" Tint="{Binding LogoBrush}" />
+                                            <StackPanel Margin="10,0,0,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding DisplayName}" FontSize="16" FontWeight="SemiBold" />
+                                                    <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="12" Text="ⓘ" Foreground="{DynamicResource MutedTextBrush}" Visibility="{Binding HelpVisibility}" AutomationProperties.HelpText="{Binding HelpText}">
+                                                        <TextBlock.ToolTip><ToolTip><TextBlock MaxWidth="340" TextWrapping="Wrap" Text="{Binding HelpText}" /></ToolTip></TextBlock.ToolTip>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding HealthText}" FontSize="10" Foreground="{Binding AccentBrush}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <ItemsControl ItemsSource="{Binding Bands}" ItemTemplate="{StaticResource PopupBand}" />
                                     </StackPanel>
-                                </StackPanel>
-                            </Grid>
-                            <ItemsControl ItemsSource="{Binding ClaudeBands}" ItemTemplate="{StaticResource ClaudePopupBand}" />
-                        </StackPanel>
-                    </Border>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
             </ScrollViewer>
 

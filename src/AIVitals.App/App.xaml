@@ -26,6 +26,8 @@
         <SolidColorBrush x:Key="CodexSurfaceBrush" Color="#102A4A" />
         <SolidColorBrush x:Key="WarmBrush" Color="#FF9B2F" />
         <SolidColorBrush x:Key="ClaudeBrandBrush" Color="#D97757" />
+        <SolidColorBrush x:Key="AntigravityBrush" Color="#A57BFF" />
+        <SolidColorBrush x:Key="GeminiBrush" Color="#34D399" />
         <SolidColorBrush x:Key="ButtonBrush" Color="#14263C" />
         <SolidColorBrush x:Key="DangerBrush" Color="#FF9B9B" />
         <SolidColorBrush x:Key="ActivityRedBrush" Color="#FF5D68" />

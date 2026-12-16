@@ -31,22 +31,10 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
     public WidgetConnectionViewModel(string providerId)
     {
         ProviderId = providerId;
-        DisplayName = providerId switch
-        {
-            "codex" => "CODEX",
-            "claude-code" => "CLAUDE",
-            _ => providerId.Replace('-', ' ').ToUpperInvariant()
-        };
-        LogoSource = new Uri(providerId == "claude-code"
-            ? "pack://application:,,,/AIVitals.App;component/Assets/Providers/claude-ai.svg"
-            : "pack://application:,,,/AIVitals.App;component/Assets/Providers/codex-dark.svg",
-            UriKind.Absolute);
-        var resourceKey = providerId == "claude-code" ? "WarmBrush" : "CodexBrush";
-        AccentBrush = System.Windows.Application.Current.Resources[resourceKey] as MediaBrush
-            ?? new SolidColorBrush((MediaColor)MediaColorConverter.ConvertFromString(
-                providerId == "claude-code" ? "#FF9B2F" : "#3D8BFF"));
-        var logoResourceKey = providerId == "claude-code" ? "ClaudeBrandBrush" : "CodexBrush";
-        LogoBrush = System.Windows.Application.Current.Resources[logoResourceKey] as MediaBrush ?? AccentBrush;
+        DisplayName = ProviderCatalog.WidgetShortName(providerId);
+        LogoSource = ProviderCatalog.LogoUri(providerId);
+        AccentBrush = ProviderCatalog.ResolveAccentBrush(providerId);
+        LogoBrush = ProviderCatalog.ResolveLogoBrush(providerId);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -103,11 +91,10 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
         var readings = snapshots.Length == 0
             ? UiLanguageCatalog.Get(language, "NoQuotaObserved")
             : string.Join(" · ", bands.Select(item => $"{item.ShortLabel} {item.UsageText}, {item.ResetText}"));
-        // The reason leads: it is what explains a percentage that has stopped moving.
         var reason = UiLanguageCatalog.HealthDetail(language, healthDetail);
         DetailText = reason is null ? readings : $"{reason} · {readings}";
-        if (ProviderId == "claude-code")
-            DetailText += $"\n\n{UiLanguageCatalog.Get(language, "ClaudeQuotaRefreshHelp")}";
+        if (ProviderCatalog.Find(ProviderId)?.HelpTextKey is { } helpKey)
+            DetailText += $"\n\n{UiLanguageCatalog.Get(language, helpKey)}";
         OnPropertyChanged(nameof(BandCount));
         OnPropertyChanged(nameof(VerticalWidth));
         OnPropertyChanged(nameof(AccessibleName));
@@ -138,26 +125,7 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
         return dimmed;
     }
 
-    private static string ShortLabel(QuotaBandSnapshot band)
-    {
-        switch (QuotaSourceMetadata.Variant(band.Observation.Source))
-        {
-            case "apps": return "W·A";
-            case "sonnet": return "W·S";
-            case "opus": return "W·O";
-        }
-
-        return band.Period switch
-        {
-            QuotaPeriod.FiveHours => "5H",
-            QuotaPeriod.Daily => "D",
-            QuotaPeriod.Weekly => "W",
-            QuotaPeriod.Monthly => "M",
-            QuotaPeriod.Custom when band.Duration is { TotalDays: >= 1 } duration => $"{duration.TotalDays:0}D",
-            QuotaPeriod.Custom when band.Duration is { } duration => $"{duration.TotalHours:0}H",
-            _ => "Q"
-        };
-    }
+    private static string ShortLabel(QuotaBandSnapshot band) => ProviderCatalog.ShortQuotaLabel(band);
 
     private static string ResetLabel(QuotaBandSnapshot band, string language) => band switch
     {

@@ -58,6 +58,8 @@ Assets:
 | Signal teal | `#31D6C6` | Application, success, and primary action |
 | Codex blue | `#3D8BFF` | Codex data and states |
 | Claude orange | `#FF9B2F` | Claude data and states |
+| Antigravity violet | `#A57BFF` | Antigravity data and states |
+| Gemini emerald | `#34D399` | Gemini data and states |
 
 ### WPF tokens
 
@@ -82,6 +84,8 @@ Do not use hexadecimal colors directly in XAML except in resource definitions or
 | `CodexBrush` | `#3D8BFF` | `#1769D2` | Codex |
 | `WarmBrush` | `#FF9B2F` | `#965300` | Claude and warm selection |
 | `ClaudeBrandBrush` | `#D97757` | `#A94F36` | Official Claude SVG |
+| `AntigravityBrush` | `#A57BFF` | `#6B3FD9` | Antigravity data and SVG |
+| `GeminiBrush` | `#34D399` | `#0F825A` | Gemini data and SVG |
 | `DangerBrush` | `#FF9B9B` | `#A33141` | Destructive action |
 
 `WindowsAppearance.Apply` is the source of truth for themes. In high contrast, every token must map to system colors; never preserve a brand color when it reduces legibility.
@@ -144,6 +148,8 @@ Provider logos were downloaded from [SVGL](https://svgl.app/) and are bundled lo
 | Claude | `Assets/Providers/claude-ai.svg` | Original `#D97757`, tintable with `ClaudeBrandBrush` |
 | Codex dark | `Assets/Providers/codex-dark.svg` | Original white, tintable with `CodexBrush` |
 | Codex light | `Assets/Providers/codex-light.svg` | Variant for light surfaces |
+| Antigravity | `Assets/Providers/antigravity.svg` | Single-path silhouette extracted from SVGL, tintable with `AntigravityBrush` |
+| Gemini | `Assets/Providers/gemini.svg` | Single-path silhouette extracted from SVGL, tintable with `GeminiBrush` |
 
 Render provider assets with `SvgLogo`. It extracts the geometry and supports `Tint`; do not use emoji, scaled PNGs, or approximate brand recreations.
 

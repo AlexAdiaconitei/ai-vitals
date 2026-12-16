@@ -21,7 +21,7 @@
 
 ## Overview
 
-AI Vitals keeps Codex and Claude Code usage within sight without interrupting your workflow. It runs as a lightweight Windows tray application and presents real provider data through an always-on-top widget, a quick-status popup, and a full dashboard.
+AI Vitals keeps Codex, Claude Code, Antigravity, and Gemini usage within sight without interrupting your workflow. It runs as a lightweight Windows tray application and presents real provider data through an always-on-top widget, a quick-status popup, and a full dashboard.
 
 The application has no account system, cloud backend, or telemetry. Usage observations, preferences, and history remain on the local machine.
 
@@ -131,11 +131,11 @@ The right-click menu carries one tab per widget. The traffic-light tab appears o
 
 ## Features
 
-- **Live provider monitoring** for Codex and Claude Code through local integrations.
+- **Live provider monitoring** for Codex, Claude Code, Antigravity, and Gemini through local integrations.
 - **Three widget layouts**: activity rings, horizontal bars, and vertical bars.
 - **Optional activity traffic light** for Claude Code and Codex, implemented natively in C# as a second independent widget: one light per agent session, the running turn timed under each, and a carousel past four sessions.
 - **Tray-first workflow** with quick status, dashboard access, and widget controls.
-- **Usage history** with provider and date filters and a five-hour/weekly quota selector for charts and statistics, backed by SQLite.
+- **Usage history** with provider and date filters and a five-hour, daily, or weekly quota selector for charts and statistics, backed by SQLite.
 - **CSV and JSON export** for the exact data currently in view.
 - **Automatic freshness handling** for active, delayed, stale, and expired observations.
 - **English and Spanish UI**, light/dark/system themes, and Windows high-contrast support.
@@ -146,12 +146,12 @@ The right-click menu carries one tab per widget. The traffic-light tab appears o
 
 | Layer | Responsibility |
 | --- | --- |
-| Provider adapters | Read structured usage data from Codex and Claude Code. |
+| Provider adapters | Read structured usage data from Codex, Claude Code, Antigravity, and Gemini. |
 | Application core | Normalizes quota observations and reduces ephemeral agent activity without mixing the two paths. |
 | Local storage | Stores detailed observations in SQLite and preferences in JSON. |
 | Windows UI | Presents the tray menu, quick popup, dashboard, quota widget, and activity traffic light. |
 
-Codex data comes from the local `codex app-server`. Claude Code quotas come from its local OAuth usage endpoint, while the optional reversible `statusLine` bridge provides session telemetry. The deterministic fake adapter is retained for automated tests.
+Codex reads quotas from the local `codex app-server` and falls back to the ChatGPT backend usage endpoint using `~/.codex/auth.json` when the CLI is absent or unreachable. Claude Code reads quotas from its local OAuth usage endpoint with `Retry-After` backoff and rejected-token holds, while the optional reversible `statusLine` bridge provides session telemetry. Antigravity queries the local `agy` CLI after a non-interactive credential preflight check. Gemini reads local OAuth credentials from Gemini CLI or OpenCode and queries Google Code Assist model quotas. The deterministic fake adapter is retained for automated tests.
 
 ## Install
 
@@ -186,7 +186,7 @@ Uninstall AI Vitals from **Settings → Apps → Installed apps**. Uninstalling 
 
 - Windows 10 22H2 or Windows 11
 - [.NET SDK 9](https://dotnet.microsoft.com/download/dotnet/9.0) to build from source
-- Codex and/or Claude Code installed and signed in locally for live provider data
+- Codex, Claude Code, Antigravity (`agy`), or Gemini CLI installed and signed in locally for live provider data
 
 ### Run from source
 

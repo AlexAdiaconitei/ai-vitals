@@ -25,7 +25,7 @@ public partial class MainWindow : Window
     private readonly Func<Task> _checkForUpdates;
     private readonly Func<Task> _applyUpdate;
     private readonly Func<bool, bool, Task> _saveUpdatePreferences;
-    private readonly List<string> _widgetProviderOrder = ["codex", "claude-code"];
+    private readonly List<string> _widgetProviderOrder = ["codex", "claude-code", "antigravity", "gemini"];
     private CodexResumeController? _codexResume;
 
     public MainWindow(
@@ -182,7 +182,6 @@ public partial class MainWindow : Window
         await RefreshHistoryAsync();
         ActionStatus.Text = T("RefreshCompleted");
     }
-    private void OnOpenWidgetEditor(object sender, RoutedEventArgs eventArgs) => DashboardTabs.SelectedIndex = 3;
     private void OnWidgetModeChanged(object sender, SelectionChangedEventArgs eventArgs) => UpdateWidgetPreview();
     private void OnDashboardSectionChanged(object sender, SelectionChangedEventArgs eventArgs)
     {
@@ -326,8 +325,12 @@ public partial class MainWindow : Window
         var provider = (ProviderFilter.SelectedItem as ComboBoxItem)?.Tag?.ToString();
         var rangeText = (RangeFilter.SelectedItem as ComboBoxItem)?.Tag?.ToString();
         var days = int.TryParse(rangeText, out var parsed) && parsed > 0 ? parsed : (int?)null;
-        var period = (QuotaPeriodFilter.SelectedItem as ComboBoxItem)?.Tag?.ToString() == "Weekly"
-            ? QuotaPeriod.Weekly : QuotaPeriod.FiveHours;
+        var period = (QuotaPeriodFilter.SelectedItem as ComboBoxItem)?.Tag?.ToString() switch
+        {
+            "Weekly" => QuotaPeriod.Weekly,
+            "Daily" => QuotaPeriod.Daily,
+            _ => QuotaPeriod.FiveHours
+        };
         await _viewModel.RefreshHistoryAsync(provider, days, period);
     }
 
@@ -382,10 +385,15 @@ public partial class MainWindow : Window
         WidgetClickThrough.IsChecked = preferences.IsClickThrough;
         PinCodex.IsChecked = preferences.PinnedProviderIds!.Contains("codex", StringComparer.OrdinalIgnoreCase);
         PinClaude.IsChecked = preferences.PinnedProviderIds!.Contains("claude-code", StringComparer.OrdinalIgnoreCase);
+        PinAntigravity.IsChecked = preferences.PinnedProviderIds!.Contains("antigravity", StringComparer.OrdinalIgnoreCase);
+        PinGemini.IsChecked = preferences.PinnedProviderIds!.Contains("gemini", StringComparer.OrdinalIgnoreCase);
         _widgetProviderOrder.Clear();
         _widgetProviderOrder.AddRange(preferences.PinnedProviderIds!);
-        if (!_widgetProviderOrder.Contains("codex", StringComparer.OrdinalIgnoreCase)) _widgetProviderOrder.Add("codex");
-        if (!_widgetProviderOrder.Contains("claude-code", StringComparer.OrdinalIgnoreCase)) _widgetProviderOrder.Add("claude-code");
+        foreach (var provider in ProviderCatalog.All)
+        {
+            if (!_widgetProviderOrder.Contains(provider.Id, StringComparer.OrdinalIgnoreCase))
+                _widgetProviderOrder.Add(provider.Id);
+        }
         ApplyProviderOrder();
         WidgetMode.SelectedIndex = preferences.Mode switch
         {
@@ -487,15 +495,22 @@ public partial class MainWindow : Window
 
     private void ApplyProviderOrder()
     {
-        if (CodexProviderRow is null || ClaudeProviderRow is null) return;
+        if (CodexProviderRow is null || ClaudeProviderRow is null || AntigravityProviderRow is null || GeminiProviderRow is null) return;
         Grid.SetRow(CodexProviderRow, _widgetProviderOrder.FindIndex(item => item.Equals("codex", StringComparison.OrdinalIgnoreCase)));
         Grid.SetRow(ClaudeProviderRow, _widgetProviderOrder.FindIndex(item => item.Equals("claude-code", StringComparison.OrdinalIgnoreCase)));
+        Grid.SetRow(AntigravityProviderRow, _widgetProviderOrder.FindIndex(item => item.Equals("antigravity", StringComparison.OrdinalIgnoreCase)));
+        Grid.SetRow(GeminiProviderRow, _widgetProviderOrder.FindIndex(item => item.Equals("gemini", StringComparison.OrdinalIgnoreCase)));
     }
 
     private List<string> SelectedWidgetProviders() => _widgetProviderOrder
-        .Where(provider => provider.Equals("codex", StringComparison.OrdinalIgnoreCase)
-            ? PinCodex?.IsChecked == true
-            : provider.Equals("claude-code", StringComparison.OrdinalIgnoreCase) && PinClaude?.IsChecked == true)
+        .Where(provider => provider.ToLowerInvariant() switch
+        {
+            "codex" => PinCodex?.IsChecked == true,
+            "claude-code" => PinClaude?.IsChecked == true,
+            "antigravity" => PinAntigravity?.IsChecked == true,
+            "gemini" => PinGemini?.IsChecked == true,
+            _ => false
+        })
         .ToList();
 
     private void SyncAppearanceControls()
