@@ -9,11 +9,16 @@ using System.Threading.Channels;
 
 namespace AIVitals.Adapters.Codex;
 
-internal sealed class CodexAppServerClientFactory(string? executablePath = null, string? codexHome = null) : ICodexAppServerClientFactory
+internal sealed class CodexAppServerClientFactory(
+    string? executablePath = null,
+    string? codexHome = null,
+    bool readOnly = false) : ICodexAppServerClientFactory
 {
     public ICodexAppServerClient Create()
     {
-        var command = CodexExecutableLocator.Resolve(executablePath);
+        var command = readOnly
+            ? CodexExecutableLocator.ResolveReadOnly(executablePath)
+            : CodexExecutableLocator.Resolve(executablePath);
         return new CodexAppServerClient(codexHome is null ? command : command with
         { EnvironmentOverrides = new Dictionary<string, string> { ["CODEX_HOME"] = codexHome } });
     }
@@ -147,13 +152,24 @@ internal sealed class CodexAppServerClient : ICodexAppServerClient
         _webSocket?.Abort();
         if (_process is not null && _processStarted)
         {
+            try { _process.StandardInput.Close(); } catch (InvalidOperationException) { }
             if (!_process.HasExited)
             {
-                // Closing a Node shim's stdin first can let it exit before its native child is reaped.
+                using var drainTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+                try
+                {
+                    await _process.WaitForExitAsync(drainTimeout.Token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                }
+            }
+
+            if (!_process.HasExited)
+            {
                 _process.Kill(entireProcessTree: true);
                 await _process.WaitForExitAsync().ConfigureAwait(false);
             }
-            try { _process.StandardInput.Close(); } catch (InvalidOperationException) { }
         }
 
         await IgnoreCancellationAsync(_readerTask).ConfigureAwait(false);

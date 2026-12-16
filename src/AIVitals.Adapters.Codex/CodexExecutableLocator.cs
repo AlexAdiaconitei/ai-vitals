@@ -8,6 +8,11 @@ internal static class CodexExecutableLocator
     public static CodexLaunchCommand Resolve(string? configuredPath = null) =>
         CreateCliCommand(ResolveExecutable(configuredPath), ["app-server", "--stdio"]);
 
+    public static CodexLaunchCommand ResolveReadOnly(string? configuredPath = null) =>
+        CreateCliCommand(
+            ResolveExecutable(configuredPath),
+            ["-c", "approval_policy=never", "-c", "features.plugins=false", "app-server", "--stdio"]);
+
     public static string ResolveExecutable(string? configuredPath = null)
     {
         if (!string.IsNullOrWhiteSpace(configuredPath))
