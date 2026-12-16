@@ -340,6 +340,28 @@ public sealed class QuotaBandProjectionTests
         Assert.Empty(bands);
     }
 
+    [Fact]
+    public void Higher_live_statusline_reading_in_same_window_is_not_rolled_back_by_stale_oauth()
+    {
+        var olderOAuth = Observation(
+            30m,
+            TimeSpan.FromHours(5),
+            Now.AddHours(3),
+            "claude-code:oauth:rate-limit:five-hour",
+            Now.AddMinutes(-4));
+        var fresherStatusline = Observation(
+            45m,
+            TimeSpan.FromHours(5),
+            Now.AddHours(3),
+            "claude-code:statusline:rate-limit:five-hour",
+            Now);
+
+        var band = Assert.Single(QuotaBandProjection.Project([olderOAuth, fresherStatusline], Now));
+
+        Assert.Equal(45m, band.UsedPercentage);
+        Assert.Equal(fresherStatusline.Source, band.Observation.Source);
+    }
+
     private static UsageObservation WindowlessObservation(
         decimal value,
         string source,

@@ -111,6 +111,115 @@ public sealed class ClaudeCodeUsageAdapterTests
             Assert.Equal("Bearer", handler.Authorization?.Scheme);
             Assert.Equal("test-oauth-token", handler.Authorization?.Parameter);
             Assert.Equal(ClaudeCodeOAuthUsageClient.OAuthBeta, handler.OAuthBeta);
+            Assert.Equal(ClaudeCodeOAuthUsageClient.DefaultUserAgent, handler.UserAgent);
+        }
+        finally
+        {
+            Directory.Delete(testRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Rate_limit_429_respects_retry_after_and_preserves_live_bridge_health()
+    {
+        var testRoot = Path.Combine(Path.GetTempPath(), $"ai-vitals-claude-429-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(testRoot);
+        try
+        {
+            var credentialsPath = Path.Combine(testRoot, ".credentials.json");
+            await File.WriteAllTextAsync(credentialsPath, """{"claudeAiOauth":{"accessToken":"valid-token"}}""");
+            var handler = new CountingStatusCodeHandler(HttpStatusCode.TooManyRequests, retryAfterSeconds: 300);
+            var pipeName = $"ai-vitals-429-{Guid.NewGuid():N}";
+            var adapter = new ClaudeCodeUsageAdapter(
+                sessionPseudonymKey: new byte[32],
+                pipeName: pipeName,
+                httpClient: new HttpClient(handler),
+                credentialsPath: credentialsPath,
+                oauthPollInterval: TimeSpan.FromMilliseconds(50));
+            using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var events = new ConcurrentQueue<AdapterEvent>();
+            var watch = Task.Run(async () =>
+            {
+                await foreach (var item in adapter.WatchAsync(cancellation.Token))
+                    events.Enqueue(item);
+            }, CancellationToken.None);
+
+            await WaitUntilAsync(
+                () => events.Any(item => item is AdapterHealthChanged { Detail: ClaudeCodeHealthDetail.RateLimited }),
+                cancellation.Token);
+            await Task.Delay(150, cancellation.Token);
+            Assert.Equal(1, handler.Calls);
+
+            var payload = await File.ReadAllBytesAsync(
+                Path.Combine(AppContext.BaseDirectory, "Fixtures", "ClaudeCode", "statusline.full.json"),
+                cancellation.Token);
+            await WritePayloadAsync(pipeName, payload, cancellation.Token);
+            await WaitUntilAsync(
+                () => events.Any(item => item is AdapterHealthChanged { Health: AdapterHealth.Available }),
+                cancellation.Token);
+
+            await cancellation.CancelAsync();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => watch);
+        }
+        finally
+        {
+            Directory.Delete(testRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Rejected_token_is_held_to_avoid_repeated_401_requests()
+    {
+        var testRoot = Path.Combine(Path.GetTempPath(), $"ai-vitals-claude-hold-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(testRoot);
+        try
+        {
+            var credentialsPath = Path.Combine(testRoot, ".credentials.json");
+            await File.WriteAllTextAsync(credentialsPath, """{"claudeAiOauth":{"accessToken":"dead-token"}}""");
+            var handler = new CountingStatusCodeHandler(HttpStatusCode.Unauthorized);
+            var client = new ClaudeCodeOAuthUsageClient(new HttpClient(handler), credentialsPath, new byte[32]);
+            var now = new DateTimeOffset(2026, 12, 16, 12, 0, 0, TimeSpan.Zero);
+
+            var first = await client.TryGetUsageAsync(now, CancellationToken.None);
+            var second = await client.TryGetUsageAsync(now.AddMinutes(5), CancellationToken.None);
+
+            Assert.Equal(ClaudeCodeOAuthUsageStatus.Expired, first.Status);
+            Assert.Equal(ClaudeCodeOAuthUsageStatus.Expired, second.Status);
+            Assert.Equal(1, handler.Calls);
+        }
+        finally
+        {
+            Directory.Delete(testRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Forbidden_missing_profile_scope_and_non_subscription_settings_are_classified()
+    {
+        var testRoot = Path.Combine(Path.GetTempPath(), $"ai-vitals-claude-scope-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(testRoot);
+        try
+        {
+            var credentialsPath = Path.Combine(testRoot, ".credentials.json");
+            var settingsPath = Path.Combine(testRoot, "settings.json");
+            await File.WriteAllTextAsync(settingsPath, """{"apiKeyHelper":"/usr/local/bin/key"}""");
+
+            var client = new ClaudeCodeOAuthUsageClient(
+                new HttpClient(new CountingStatusCodeHandler(
+                    HttpStatusCode.Forbidden,
+                    body: """{"error":{"message":"OAuth token does not meet scope requirement user:profile"}}""")),
+                credentialsPath,
+                new byte[32]);
+            var now = new DateTimeOffset(2026, 12, 16, 12, 0, 0, TimeSpan.Zero);
+
+            var nonSub = await client.TryGetUsageAsync(now, CancellationToken.None);
+            Assert.Equal(ClaudeCodeOAuthUsageStatus.NotConfigured, nonSub.Status);
+            Assert.Equal(ClaudeCodeHealthDetail.NonSubscriptionAuth, nonSub.Detail);
+
+            await File.WriteAllTextAsync(credentialsPath, """{"claudeAiOauth":{"accessToken":"setup-token"}}""");
+            var missingScope = await client.TryGetUsageAsync(now, CancellationToken.None);
+            Assert.Equal(ClaudeCodeOAuthUsageStatus.MissingScope, missingScope.Status);
+            Assert.Equal(ClaudeCodeHealthDetail.MissingScope, missingScope.Detail);
         }
         finally
         {
@@ -528,6 +637,26 @@ public sealed class ClaudeCodeUsageAdapterTests
         }
     }
 
+    private sealed class CountingStatusCodeHandler(
+        HttpStatusCode statusCode,
+        int? retryAfterSeconds = null,
+        string? body = null) : HttpMessageHandler
+    {
+        private int _calls;
+        public int Calls => Volatile.Read(ref _calls);
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref _calls);
+            var response = new HttpResponseMessage(statusCode);
+            if (retryAfterSeconds is { } seconds)
+                response.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromSeconds(seconds));
+            if (body is not null)
+                response.Content = new StringContent(body, Encoding.UTF8, "application/json");
+            return Task.FromResult(response);
+        }
+    }
+
     private sealed class StatusCodeHandler(HttpStatusCode statusCode) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
@@ -540,6 +669,7 @@ public sealed class ClaudeCodeUsageAdapterTests
 
         public AuthenticationHeaderValue? Authorization { get; private set; }
         public string? OAuthBeta { get; private set; }
+        public string? UserAgent { get; private set; }
         public int Calls => Volatile.Read(ref _calls);
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -547,6 +677,7 @@ public sealed class ClaudeCodeUsageAdapterTests
             Interlocked.Increment(ref _calls);
             Authorization = request.Headers.Authorization;
             OAuthBeta = request.Headers.TryGetValues("anthropic-beta", out var values) ? values.Single() : null;
+            UserAgent = request.Headers.TryGetValues("User-Agent", out var agents) ? string.Join(' ', agents) : null;
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(response, Encoding.UTF8, "application/json")

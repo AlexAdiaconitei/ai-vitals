@@ -52,9 +52,9 @@ public static class QuotaBandProjection
             .GroupBy(QuotaIdentity, StringComparer.OrdinalIgnoreCase)
             .Select(group => group
                 .OrderByDescending(item => IsActive(item, nowUtc))
-                .ThenByDescending(IsOAuth)
-                .ThenByDescending(item => item.Window?.ResetsAtUtc)
+                .ThenByDescending(ResetMinute)
                 .ThenByDescending(item => item.Value)
+                .ThenByDescending(IsOAuth)
                 .ThenByDescending(item => IsCurrent(item, nowUtc))
                 .ThenByDescending(item => item.ObservedAtUtc)
                 .First())
@@ -119,6 +119,9 @@ public static class QuotaBandProjection
 
     private static bool IsCurrent(UsageObservation observation, DateTimeOffset nowUtc) =>
         nowUtc - observation.ObservedAtUtc.ToUniversalTime() <= CurrentFor;
+
+    private static long ResetMinute(UsageObservation observation) =>
+        observation.Window?.ResetsAtUtc is { } reset ? (reset.ToUnixTimeSeconds() + 30) / 60 : 0;
 
     private static bool IsOAuth(UsageObservation observation) =>
         observation.Source.Contains(":oauth:rate-limit:", StringComparison.OrdinalIgnoreCase);

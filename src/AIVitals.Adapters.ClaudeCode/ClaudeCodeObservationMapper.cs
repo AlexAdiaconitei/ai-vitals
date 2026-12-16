@@ -31,6 +31,7 @@ public static class ClaudeCodeObservationMapper
     {
         if (payload.ValueKind != JsonValueKind.Object) return;
 
+        var mappedAnyStandardWindow = false;
         foreach (var property in payload.EnumerateObject())
         {
             var duration = property.Name switch
@@ -39,8 +40,6 @@ public static class ClaudeCodeObservationMapper
                 _ when property.Name.StartsWith("seven_day", StringComparison.Ordinal) => TimeSpan.FromDays(7),
                 _ => (TimeSpan?)null
             };
-            // This endpoint also exposes internal metadata objects. A utilization property alone
-            // does not make one a user-facing quota (nimbus_quill was one such transient field).
             if (duration is null ||
                 property.Value.ValueKind != JsonValueKind.Object ||
                 !TryGetDecimal(property.Value, "utilization", out var utilization) ||
@@ -48,7 +47,7 @@ public static class ClaudeCodeObservationMapper
                 continue;
 
             QuotaWindow? window = null;
-            if (TryGetDateTimeOffset(property.Value, "resets_at", out var reset))
+            if (TryGetTimestamp(property.Value, "resets_at", out var reset))
                 window = new QuotaWindow(reset - duration.Value, reset);
 
             observations.Add(CreateObservation(
@@ -61,6 +60,56 @@ public static class ClaudeCodeObservationMapper
                 model: null,
                 anonymousSessionId: null,
                 window));
+            mappedAnyStandardWindow = true;
+        }
+
+        if (!mappedAnyStandardWindow)
+            MapEnterpriseSpendQuota(payload, observedAtUtc, observations);
+    }
+
+    private static void MapEnterpriseSpendQuota(
+        JsonElement payload,
+        DateTimeOffset observedAtUtc,
+        ICollection<UsageObservation> observations)
+    {
+        if (TryGetObject(payload, "spend", out var spend) &&
+            TryGetBool(spend, "enabled", out var spendEnabled) &&
+            spendEnabled &&
+            TryGetDecimal(spend, "percent", out var spendPercent) &&
+            spendPercent >= 0)
+        {
+            QuotaWindow? window = null;
+            if (TryGetTimestamp(spend, "resets_at", out var reset))
+                window = new QuotaWindow(reset - TimeSpan.FromDays(30), reset);
+
+            observations.Add(CreateObservation(
+                "claude-code:oauth:rate-limit:monthly",
+                UsageCapability.QuotaWindow,
+                Math.Clamp(spendPercent, 0m, 100m),
+                "percent",
+                DataQuality.Exact,
+                observedAtUtc,
+                model: null,
+                anonymousSessionId: null,
+                window));
+            return;
+        }
+
+        if (TryGetObject(payload, "extra_usage", out var extra) &&
+            TryGetBool(extra, "is_enabled", out var extraEnabled) &&
+            extraEnabled &&
+            TryGetDecimal(extra, "utilization", out var extraPercent) &&
+            extraPercent >= 0)
+        {
+            observations.Add(CreateObservation(
+                "claude-code:oauth:rate-limit:monthly",
+                UsageCapability.QuotaWindow,
+                Math.Clamp(extraPercent, 0m, 100m),
+                "percent",
+                DataQuality.Exact,
+                observedAtUtc,
+                model: null,
+                anonymousSessionId: null));
         }
     }
 
@@ -168,18 +217,8 @@ public static class ClaudeCodeObservationMapper
             return;
 
         QuotaWindow? window = null;
-        if (TryGetInt64(windowElement, "resets_at", out var resetsAt))
-        {
-            try
-            {
-                var reset = DateTimeOffset.FromUnixTimeSeconds(resetsAt);
-                window = new QuotaWindow(reset - duration, reset);
-            }
-            catch (ArgumentOutOfRangeException)
-            {
-                window = null;
-            }
-        }
+        if (TryGetTimestamp(windowElement, "resets_at", out var reset))
+            window = new QuotaWindow(reset - duration, reset);
 
         var label = propertyName.Replace('_', '-');
         observations.Add(CreateObservation(
@@ -258,19 +297,49 @@ public static class ClaudeCodeObservationMapper
                property.TryGetDecimal(out value);
     }
 
-    private static bool TryGetInt64(JsonElement parent, string propertyName, out long value)
+    private static bool TryGetBool(JsonElement parent, string propertyName, out bool value)
     {
         value = default;
-        return parent.TryGetProperty(propertyName, out var property) &&
-               property.ValueKind == JsonValueKind.Number &&
-               property.TryGetInt64(out value);
+        if (!parent.TryGetProperty(propertyName, out var property)) return false;
+        if (property.ValueKind == JsonValueKind.True) { value = true; return true; }
+        if (property.ValueKind == JsonValueKind.False) { value = false; return true; }
+        return false;
     }
 
-    private static bool TryGetDateTimeOffset(JsonElement parent, string propertyName, out DateTimeOffset value)
+    private static bool TryGetTimestamp(JsonElement parent, string propertyName, out DateTimeOffset value)
     {
         value = default;
-        return parent.TryGetProperty(propertyName, out var property) &&
-               property.ValueKind == JsonValueKind.String &&
-               property.TryGetDateTimeOffset(out value);
+        if (!parent.TryGetProperty(propertyName, out var property)) return false;
+
+        if (property.ValueKind == JsonValueKind.String)
+        {
+            var text = property.GetString();
+            if (string.IsNullOrWhiteSpace(text)) return false;
+            if (long.TryParse(text, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var numericText))
+                return TryFromUnixTimestamp(numericText, out value);
+            return property.TryGetDateTimeOffset(out value);
+        }
+
+        if (property.ValueKind == JsonValueKind.Number && property.TryGetInt64(out var numeric))
+            return TryFromUnixTimestamp(numeric, out value);
+
+        return false;
+    }
+
+    private static bool TryFromUnixTimestamp(long value, out DateTimeOffset timestamp)
+    {
+        timestamp = default;
+        if (value <= 0) return false;
+        try
+        {
+            timestamp = value > 10_000_000_000L
+                ? DateTimeOffset.FromUnixTimeMilliseconds(value)
+                : DateTimeOffset.FromUnixTimeSeconds(value);
+            return true;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return false;
+        }
     }
 }

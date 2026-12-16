@@ -1,10 +1,5 @@
 namespace AIVitals.Adapters.ClaudeCode;
 
-/// <summary>
-/// Stable reasons for the Claude Code adapter's health. They travel as codes rather than prose so
-/// the interface can say why a reading stopped in the language the user chose, instead of showing a
-/// number that has quietly stopped moving.
-/// </summary>
 public static class ClaudeCodeHealthDetail
 {
     public const string WaitingForActivity = "claude-code.waiting-for-activity";
@@ -13,6 +8,9 @@ public static class ClaudeCodeHealthDetail
     public const string PayloadWithoutMetrics = "claude-code.payload-without-metrics";
     public const string CredentialsMissing = "claude-code.credentials-missing";
     public const string CredentialsExpired = "claude-code.credentials-expired";
+    public const string MissingScope = "claude-code.missing-scope";
+    public const string NonSubscriptionAuth = "claude-code.non-subscription-auth";
+    public const string RateLimited = "claude-code.rate-limited";
     public const string AccountRejected = "claude-code.account-rejected";
     public const string AccountUnreachable = "claude-code.account-unreachable";
 }

@@ -10,31 +10,18 @@ namespace AIVitals.Adapters.ClaudeCode;
 
 public sealed class ClaudeCodeUsageAdapter : IUsageAdapter
 {
-    /// <summary>
-    /// Claude Code fires one status line process per session, so several payloads can
-    /// arrive at once. A single listener would make the extra clients time out and drop
-    /// their snapshot silently.
-    /// </summary>
     private const int ConcurrentBridgeListeners = 4;
-
-    /// <summary>
-    /// Session duration is a monotonic wall-clock counter that changes on every refresh.
-    /// Persisting each tick floods the history, so only whole-minute progress is emitted.
-    /// </summary>
     private const decimal SessionActivityResolutionMilliseconds = 60_000m;
-
-    /// <summary>
-    /// Claude Code rewrites its credentials file in more than one step while renewing a token.
-    /// Polling on the first change would read a half-written file and learn nothing.
-    /// </summary>
     private static readonly TimeSpan CredentialsSettleDelay = TimeSpan.FromSeconds(1);
-
     private static readonly TimeSpan BridgeRetryDelay = TimeSpan.FromSeconds(1);
-    private static readonly HttpClient SharedHttpClient = new() { Timeout = TimeSpan.FromSeconds(10) };
+    private static readonly TimeSpan DefaultOAuthPollInterval = TimeSpan.FromMinutes(4);
+    private static readonly TimeSpan MaxFailureBackoff = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan BaseFailureBackoff = TimeSpan.FromSeconds(30);
     private readonly TimeProvider _timeProvider;
     private readonly byte[] _sessionPseudonymKey;
     private readonly string _pipeName;
     private readonly ClaudeCodeOAuthUsageClient _oauthClient;
+    private readonly HttpClient? _ownedHttpClient;
     private readonly TimeSpan _oauthPollInterval;
     private readonly object _healthLock = new();
     private readonly object _streamLock = new();
@@ -44,6 +31,7 @@ public sealed class ClaudeCodeUsageAdapter : IUsageAdapter
     private string? _bridgeDetail;
     private AdapterHealth? _oauthHealth;
     private string? _oauthDetail;
+    private bool _oauthSoftFailure;
     private AdapterHealth? _publishedHealth;
     private string? _publishedDetail;
 
@@ -60,14 +48,15 @@ public sealed class ClaudeCodeUsageAdapter : IUsageAdapter
         _pipeName = pipeName ?? ClaudeCodeBridgeProtocol.PipeName;
         if (_sessionPseudonymKey.Length < 32)
             throw new ArgumentException("The session pseudonym key must contain at least 32 bytes.", nameof(sessionPseudonymKey));
+
+        var resolvedCredentialsPath = credentialsPath ?? ClaudeCodeOAuthUsageClient.DefaultCredentialsPath();
+        var client = httpClient ?? (_ownedHttpClient = ClaudeCodeOAuthUsageClient.CreateDefaultHttpClient(resolvedCredentialsPath));
         _oauthClient = new ClaudeCodeOAuthUsageClient(
-            httpClient ?? SharedHttpClient,
-            credentialsPath ?? Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                ".claude",
-                ".credentials.json"),
-            _sessionPseudonymKey);
-        _oauthPollInterval = oauthPollInterval ?? TimeSpan.FromMinutes(1);
+            client,
+            resolvedCredentialsPath,
+            _sessionPseudonymKey,
+            credentialsPath is null ? Environment.GetEnvironmentVariable : null);
+        _oauthPollInterval = oauthPollInterval ?? DefaultOAuthPollInterval;
     }
 
     public AdapterDescriptor Descriptor { get; } = new(
@@ -117,6 +106,7 @@ public sealed class ClaudeCodeUsageAdapter : IUsageAdapter
         }
         finally
         {
+            _ownedHttpClient?.Dispose();
             output.TryComplete();
         }
     }
@@ -131,8 +121,6 @@ public sealed class ClaudeCodeUsageAdapter : IUsageAdapter
                 {
                     await AcceptPayloadAsync(output, cancellationToken).ConfigureAwait(false);
                 }
-                // Losing one connection must never end the listener: the bridge is the only
-                // source of per-session metrics and it cannot be restarted without the app.
                 catch (Exception exception) when (exception is not OperationCanceledException)
                 {
                     await SetBridgeHealthAsync(
@@ -215,41 +203,39 @@ public sealed class ClaudeCodeUsageAdapter : IUsageAdapter
         }
     }
 
-    /// <summary>
-    /// Polls the account endpoint on a timer, and again as soon as Claude Code rewrites its
-    /// credentials. Only Claude Code can renew an expired token, so watching the file is what turns
-    /// "the number is frozen until some later poll" into "the number returns when you come back".
-    /// </summary>
     private async Task RunOAuthPollingAsync(ChannelWriter<AdapterEvent> output, CancellationToken cancellationToken)
     {
         try
         {
-            using var timer = new PeriodicTimer(_oauthPollInterval, _timeProvider);
             using var credentialsChanged = new SemaphoreSlim(0, 1);
             using var watcher = TryWatchCredentials(credentialsChanged);
+            var failureStreak = 0;
 
-            var nextTick = timer.WaitForNextTickAsync(cancellationToken).AsTask();
             var nextChange = credentialsChanged.WaitAsync(cancellationToken);
-            while (true)
+            while (!cancellationToken.IsCancellationRequested)
             {
-                await PollAccountUsageAsync(output, cancellationToken).ConfigureAwait(false);
+                var outcome = await PollAccountUsageAsync(output, cancellationToken).ConfigureAwait(false);
+                var delay = ComputeNextPollDelay(outcome, ref failureStreak);
+                using var delayCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                var nextTick = Task.Delay(delay, _timeProvider, delayCancellation.Token);
 
                 var completed = await Task.WhenAny(nextTick, nextChange).ConfigureAwait(false);
                 if (completed == nextChange)
                 {
+                    await delayCancellation.CancelAsync().ConfigureAwait(false);
+                    try { await nextTick.ConfigureAwait(false); } catch (OperationCanceledException) { }
                     await nextChange.ConfigureAwait(false);
                     await Task.Delay(CredentialsSettleDelay, _timeProvider, cancellationToken).ConfigureAwait(false);
-                    // One renewal writes the file several times; the poll below covers all of them.
                     while (credentialsChanged.Wait(0, CancellationToken.None))
                     {
                     }
 
+                    failureStreak = 0;
                     nextChange = credentialsChanged.WaitAsync(cancellationToken);
                     continue;
                 }
 
-                if (!await nextTick.ConfigureAwait(false)) break;
-                nextTick = timer.WaitForNextTickAsync(cancellationToken).AsTask();
+                await nextTick.ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -257,7 +243,45 @@ public sealed class ClaudeCodeUsageAdapter : IUsageAdapter
         }
     }
 
-    private async Task PollAccountUsageAsync(ChannelWriter<AdapterEvent> output, CancellationToken cancellationToken)
+    private TimeSpan ComputeNextPollDelay(ClaudeCodeOAuthUsageResult result, ref int failureStreak)
+    {
+        switch (result.Status)
+        {
+            case ClaudeCodeOAuthUsageStatus.Succeeded:
+            case ClaudeCodeOAuthUsageStatus.NotConfigured:
+            case ClaudeCodeOAuthUsageStatus.Expired:
+            case ClaudeCodeOAuthUsageStatus.MissingScope:
+                failureStreak = 0;
+                return _oauthPollInterval;
+
+            case ClaudeCodeOAuthUsageStatus.RateLimited:
+                failureStreak++;
+                if (result.RetryAtUtc is { } retryAt)
+                {
+                    var retryDelay = retryAt - _timeProvider.GetUtcNow();
+                    if (retryDelay > _oauthPollInterval) return retryDelay;
+                }
+                return ComputeBackoff(failureStreak);
+
+            default:
+                failureStreak++;
+                return ComputeBackoff(failureStreak);
+        }
+    }
+
+    private TimeSpan ComputeBackoff(int failureStreak)
+    {
+        var baseDelay = _oauthPollInterval < BaseFailureBackoff ? _oauthPollInterval : BaseFailureBackoff;
+        var exponent = Math.Min(failureStreak - 1, 6);
+        var multiplier = 1 << exponent;
+        var scaled = TimeSpan.FromTicks(baseDelay.Ticks * multiplier);
+        var cap = _oauthPollInterval > MaxFailureBackoff ? _oauthPollInterval : MaxFailureBackoff;
+        return scaled > cap ? cap : scaled;
+    }
+
+    private async Task<ClaudeCodeOAuthUsageResult> PollAccountUsageAsync(
+        ChannelWriter<AdapterEvent> output,
+        CancellationToken cancellationToken)
     {
         var result = await _oauthClient.TryGetUsageAsync(
             _timeProvider.GetUtcNow(),
@@ -267,20 +291,25 @@ public sealed class ClaudeCodeUsageAdapter : IUsageAdapter
             case ClaudeCodeOAuthUsageStatus.Succeeded:
                 foreach (var observation in result.Observations)
                     await output.WriteAsync(new ObservationReceived(observation), cancellationToken).ConfigureAwait(false);
-                await SetOAuthHealthAsync(output, AdapterHealth.Available, null, cancellationToken).ConfigureAwait(false);
+                await SetOAuthHealthAsync(output, AdapterHealth.Available, null, softFailure: false, cancellationToken).ConfigureAwait(false);
+                break;
+
+            case ClaudeCodeOAuthUsageStatus.RateLimited:
+            case ClaudeCodeOAuthUsageStatus.MissingScope:
+                await SetOAuthHealthAsync(output, AdapterHealth.Degraded, result.Detail, softFailure: true, cancellationToken).ConfigureAwait(false);
                 break;
 
             case ClaudeCodeOAuthUsageStatus.Failed:
             case ClaudeCodeOAuthUsageStatus.Expired:
-                await SetOAuthHealthAsync(output, AdapterHealth.Degraded, result.Detail, cancellationToken).ConfigureAwait(false);
+                await SetOAuthHealthAsync(output, AdapterHealth.Degraded, result.Detail, softFailure: false, cancellationToken).ConfigureAwait(false);
                 break;
 
-            // Absent credentials are not a fault, but they are the reason the account quota never
-            // appears. Staying silent about it leaves the interface with nothing to explain.
             case ClaudeCodeOAuthUsageStatus.NotConfigured:
-                await SetOAuthHealthAsync(output, AdapterHealth.Unavailable, result.Detail, cancellationToken).ConfigureAwait(false);
+                await SetOAuthHealthAsync(output, AdapterHealth.Unavailable, result.Detail, softFailure: false, cancellationToken).ConfigureAwait(false);
                 break;
         }
+
+        return result;
     }
 
     private FileSystemWatcher? TryWatchCredentials(SemaphoreSlim credentialsChanged)
@@ -298,7 +327,6 @@ public sealed class ClaudeCodeUsageAdapter : IUsageAdapter
             }
             catch (Exception exception) when (exception is SemaphoreFullException or ObjectDisposedException)
             {
-                // The poll loop is already awake, or has stopped for good.
             }
         }
 
@@ -316,7 +344,6 @@ public sealed class ClaudeCodeUsageAdapter : IUsageAdapter
             watcher.EnableRaisingEvents = true;
             return watcher;
         }
-        // Watching is an optimisation over the timer; a platform that refuses it still polls.
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
             watcher?.Dispose();
@@ -342,21 +369,18 @@ public sealed class ClaudeCodeUsageAdapter : IUsageAdapter
         ChannelWriter<AdapterEvent> output,
         AdapterHealth health,
         string? detail,
+        bool softFailure,
         CancellationToken cancellationToken)
     {
         lock (_healthLock)
         {
             _oauthHealth = health;
             _oauthDetail = detail;
+            _oauthSoftFailure = softFailure;
         }
         return PublishHealthAsync(output, cancellationToken);
     }
 
-    /// <summary>
-    /// The bridge and the account endpoint fail independently. A real failure in either one
-    /// degrades the adapter, but an idle bridge must not mask live account quotas: waiting
-    /// for the first status line is an absence of data, not a fault.
-    /// </summary>
     private async Task PublishHealthAsync(ChannelWriter<AdapterEvent> output, CancellationToken cancellationToken)
     {
         AdapterHealth health;
@@ -365,7 +389,10 @@ public sealed class ClaudeCodeUsageAdapter : IUsageAdapter
         {
             if (_bridgeHealth is null && _oauthHealth is null) return;
 
-            if (_bridgeHealth == AdapterHealth.Degraded || _oauthHealth == AdapterHealth.Degraded)
+            var hardOAuthDegraded = _oauthHealth == AdapterHealth.Degraded &&
+                                    !(_oauthSoftFailure && _bridgeHealth == AdapterHealth.Available);
+
+            if (_bridgeHealth == AdapterHealth.Degraded || hardOAuthDegraded)
             {
                 health = AdapterHealth.Degraded;
                 detail = _bridgeHealth == AdapterHealth.Degraded ? _bridgeDetail : _oauthDetail;
@@ -378,8 +405,6 @@ public sealed class ClaudeCodeUsageAdapter : IUsageAdapter
             else
             {
                 health = AdapterHealth.Unavailable;
-                // With neither source reporting, the account endpoint is the one the user can act
-                // on; an idle bridge is the normal state and explains nothing.
                 detail = _oauthDetail ?? _bridgeDetail;
             }
 
