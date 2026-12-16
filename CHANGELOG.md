@@ -12,7 +12,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ### Added
 
 - AI Vitals monitors Antigravity quotas through the local `agy` CLI (`agy usage --output-format json` on 1.5.22 and newer, `-p /usage` on 1.1.11 through 1.5.21). Before running `agy`, the adapter checks Windows Credential Manager and the local token files so signed-out machines never open a browser sign-in flow. Polling stops permanently if `agy` attempts to start a model turn.
-- AI Vitals monitors Gemini quotas using local OAuth credentials from `~/.gemini/oauth_creds.json` or OpenCode `auth.json`. The adapter refreshes expired tokens with the client credentials installed alongside Gemini CLI, preserves unknown fields when writing back, and queries per-model quotas from Google Code Assist.
+- AI Vitals monitors Gemini quotas using local OAuth credentials from `~/.gemini/oauth_creds.json` or OpenCode `auth.json`. The adapter refreshes expired tokens in memory using the client credentials installed alongside Gemini CLI, leaves external credential files untouched on disk, and queries per-model quotas from Google Code Assist.
 - The Summary grid, History filters and charts, Connections, Quick status popup, Onboarding, tray tooltip, and floating widget editor now support Codex, Claude Code, Antigravity, and Gemini. History adds a Daily quota period alongside 5-hour and Weekly, and Antigravity and Gemini include SVGL marks and theme-aware brushes.
 - Codex adds a direct HTTP fallback (`https://chatgpt.com/backend-api/wham/usage`) using `auth.json` when the Codex CLI is missing or `codex app-server` cannot start. The adapter also detects API-key authentication and skips spawning `codex app-server` when no ChatGPT session exists.
 

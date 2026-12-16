@@ -155,12 +155,11 @@ internal sealed class GeminiUsageClient
                 : 3600L;
             var newExpiry = observedAtUtc.AddSeconds(expiresInSeconds);
 
-            await _credentialStore.PersistRefreshedTokenAsync(
+            _credentialStore.CacheRefreshedToken(
                 credentials,
                 newAccessToken,
                 newRefreshToken,
-                newExpiry,
-                cancellationToken).ConfigureAwait(false);
+                newExpiry);
 
             return newAccessToken;
         }

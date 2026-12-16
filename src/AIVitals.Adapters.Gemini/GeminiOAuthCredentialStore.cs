@@ -1,19 +1,10 @@
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 
 namespace AIVitals.Adapters.Gemini;
 
-internal enum GeminiCredentialOrigin
-{
-    GeminiCli,
-    OpenCode
-}
-
 internal sealed record GeminiStoredCredentials(
-    GeminiCredentialOrigin Origin,
     string SourcePath,
-    string RawContent,
     string AccessToken,
     string? RefreshToken,
     DateTimeOffset? ExpiresAtUtc,
@@ -24,7 +15,7 @@ internal sealed class GeminiOAuthCredentialStore
     private readonly string _geminiCredentialsPath;
     private readonly IReadOnlyList<string> _openCodeAuthPaths;
     private readonly object _memoryCacheLock = new();
-    private (string SourcePath, string RefreshToken, string AccessToken, DateTimeOffset ExpiresAtUtc)? _openCodeRefreshed;
+    private (string SourcePath, string RefreshToken, string AccessToken, DateTimeOffset ExpiresAtUtc)? _refreshedCache;
 
     public GeminiOAuthCredentialStore(
         string? geminiCredentialsPath = null,
@@ -45,60 +36,19 @@ internal sealed class GeminiOAuthCredentialStore
         return await TryLoadGeminiCliAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task PersistRefreshedTokenAsync(
+    public void CacheRefreshedToken(
         GeminiStoredCredentials original,
         string newAccessToken,
         string? newRefreshToken,
-        DateTimeOffset newExpiresAtUtc,
-        CancellationToken cancellationToken)
+        DateTimeOffset newExpiresAtUtc)
     {
-        if (original.Origin == GeminiCredentialOrigin.OpenCode)
+        lock (_memoryCacheLock)
         {
-            lock (_memoryCacheLock)
-            {
-                _openCodeRefreshed = (
-                    original.SourcePath,
-                    newRefreshToken ?? original.RefreshToken ?? string.Empty,
-                    newAccessToken,
-                    newExpiresAtUtc);
-            }
-            return;
-        }
-
-        try
-        {
-            var currentRaw = await ReadUtf8WithoutBomAsync(original.SourcePath, cancellationToken).ConfigureAwait(false);
-            if (!string.Equals(currentRaw, original.RawContent, StringComparison.Ordinal))
-                return;
-
-            var node = JsonNode.Parse(currentRaw)?.AsObject();
-            if (node is null) return;
-
-            node["access_token"] = newAccessToken;
-            if (!string.IsNullOrWhiteSpace(newRefreshToken))
-                node["refresh_token"] = newRefreshToken;
-            node["expiry_date"] = newExpiresAtUtc.ToUnixTimeMilliseconds();
-
-            var directory = Path.GetDirectoryName(original.SourcePath);
-            if (string.IsNullOrEmpty(directory)) return;
-
-            var tempPath = Path.Combine(directory, $".oauth_creds.{Guid.NewGuid():N}.tmp");
-            try
-            {
-                await File.WriteAllTextAsync(tempPath, node.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), Encoding.UTF8, cancellationToken)
-                    .ConfigureAwait(false);
-                File.Move(tempPath, original.SourcePath, overwrite: true);
-            }
-            finally
-            {
-                if (File.Exists(tempPath))
-                {
-                    try { File.Delete(tempPath); } catch (IOException) { }
-                }
-            }
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
-        {
+            _refreshedCache = (
+                original.SourcePath,
+                newRefreshToken ?? original.RefreshToken ?? string.Empty,
+                newAccessToken,
+                newExpiresAtUtc);
         }
     }
 
@@ -138,22 +88,10 @@ internal sealed class GeminiOAuthCredentialStore
                 }
 
                 var expiresAt = ReadEpochMilliseconds(google, "expires");
-                lock (_memoryCacheLock)
-                {
-                    if (_openCodeRefreshed is { } cached &&
-                        string.Equals(cached.SourcePath, path, StringComparison.OrdinalIgnoreCase) &&
-                        string.Equals(cached.RefreshToken, refreshToken ?? string.Empty, StringComparison.Ordinal) &&
-                        (expiresAt is null || cached.ExpiresAtUtc > expiresAt))
-                    {
-                        access = cached.AccessToken;
-                        expiresAt = cached.ExpiresAtUtc;
-                    }
-                }
+                (access, expiresAt) = ApplyMemoryCache(path, refreshToken, access, expiresAt);
 
                 return new GeminiStoredCredentials(
-                    GeminiCredentialOrigin.OpenCode,
                     path,
-                    raw,
                     access ?? string.Empty,
                     refreshToken,
                     expiresAt,
@@ -184,19 +122,40 @@ internal sealed class GeminiOAuthCredentialStore
             if (string.IsNullOrWhiteSpace(access) && string.IsNullOrWhiteSpace(refresh))
                 return null;
 
+            var expiresAt = ReadEpochMilliseconds(root, "expiry_date");
+            (access, expiresAt) = ApplyMemoryCache(_geminiCredentialsPath, refresh, access, expiresAt);
+
             return new GeminiStoredCredentials(
-                GeminiCredentialOrigin.GeminiCli,
                 _geminiCredentialsPath,
-                raw,
                 access ?? string.Empty,
                 refresh,
-                ReadEpochMilliseconds(root, "expiry_date"),
+                expiresAt,
                 FallbackProjectId: null);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
             return null;
         }
+    }
+
+    private (string? AccessToken, DateTimeOffset? ExpiresAtUtc) ApplyMemoryCache(
+        string path,
+        string? refreshToken,
+        string? accessToken,
+        DateTimeOffset? expiresAtUtc)
+    {
+        lock (_memoryCacheLock)
+        {
+            if (_refreshedCache is { } cached &&
+                string.Equals(cached.SourcePath, path, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(cached.RefreshToken, refreshToken ?? string.Empty, StringComparison.Ordinal) &&
+                (expiresAtUtc is null || cached.ExpiresAtUtc > expiresAtUtc))
+            {
+                return (cached.AccessToken, cached.ExpiresAtUtc);
+            }
+        }
+
+        return (accessToken, expiresAtUtc);
     }
 
     private static IReadOnlyList<string> DefaultOpenCodeAuthPaths(string userProfile)

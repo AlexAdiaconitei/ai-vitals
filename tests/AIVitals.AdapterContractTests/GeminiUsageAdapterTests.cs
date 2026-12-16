@@ -68,18 +68,19 @@ public sealed class GeminiUsageAdapterTests : IDisposable
     }
 
     [Fact]
-    public async Task Expired_token_refreshes_and_preserves_unknown_fields_on_write_back()
+    public async Task Expired_token_refreshes_in_memory_without_modifying_credentials_file()
     {
         Directory.CreateDirectory(_root);
         var credsPath = Path.Combine(_root, "oauth_creds.json");
-        await File.WriteAllTextAsync(credsPath, $$"""
+        var originalJson = $$"""
             {
               "access_token": "expired-token",
               "refresh_token": "refresh-token-1",
               "expiry_date": {{ObservedAt.AddMinutes(-10).ToUnixTimeMilliseconds()}},
               "id_token": "preserve-me"
             }
-            """);
+            """;
+        await File.WriteAllTextAsync(credsPath, originalJson);
 
         var quotaJson = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Gemini", "quota.full.json"));
         var handler = new ScriptedGeminiHandler(quotaJson);
@@ -88,16 +89,15 @@ public sealed class GeminiUsageAdapterTests : IDisposable
             new GeminiOAuthCredentialStore(credsPath),
             new StaticExtractor(new GeminiOAuthClientCredentials("client-id", "client-secret")));
 
-        var result = await client.TryGetUsageAsync(ObservedAt, CancellationToken.None);
+        var first = await client.TryGetUsageAsync(ObservedAt, CancellationToken.None);
+        var second = await client.TryGetUsageAsync(ObservedAt.AddMinutes(5), CancellationToken.None);
 
-        Assert.Equal(GeminiUsageFetchStatus.Succeeded, result.Status);
-        Assert.Equal(3, result.Observations.Count);
+        Assert.Equal(GeminiUsageFetchStatus.Succeeded, first.Status);
+        Assert.Equal(GeminiUsageFetchStatus.Succeeded, second.Status);
+        Assert.Equal(3, first.Observations.Count);
         Assert.Equal(1, handler.RefreshCalls);
         Assert.Equal("fresh-token", handler.LastQuotaBearer);
-
-        using var updated = JsonDocument.Parse(await File.ReadAllTextAsync(credsPath));
-        Assert.Equal("fresh-token", updated.RootElement.GetProperty("access_token").GetString());
-        Assert.Equal("preserve-me", updated.RootElement.GetProperty("id_token").GetString());
+        Assert.Equal(originalJson, await File.ReadAllTextAsync(credsPath));
     }
 
     [Fact]

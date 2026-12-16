@@ -226,9 +226,9 @@ AI Vitals is designed around data minimization:
 
 - no application account, backend, or analytics;
 - no prompts, responses, conversation content, transcript files, or project paths;
-- no provider credentials copied into application storage;
+- no provider credentials copied into application storage or modified on disk; external credential files are read-only, and refreshed Gemini OAuth access tokens stay in memory only;
 - Claude Code session identifiers are pseudonymized locally with HMAC;
-- raw Claude Code payloads are discarded after allowlisted fields are extracted;
+- raw provider responses, CLI output, and Google Code Assist project IDs are discarded after allowlisted quota fields are extracted;
 - activity-hook input is bounded and filtered in the native helper process; only HMAC session/tool identifiers, provider, event type, and timestamp cross the current-user named pipe;
 - session labels are opt-in and reduced to a leaf directory name. With **Show session folder** enabled, the helper adds the last folder of the session's working directory, never the parent path, the drive, or any control character. The label is rejected at the pipe boundary if it carries a path separator or exceeds 32 characters, it is displayed on the traffic light only, and it is never written to SQLite, history, or exports;
 - activity state is memory-only: it is never inserted into SQLite, history, analytics, or exports, and stale signals become gray rather than green;
@@ -238,6 +238,20 @@ AI Vitals is designed around data minimization:
 Local data is stored under `%LOCALAPPDATA%\AIVitals`. Development and verification overrides use `AI_VITALS_DATA_DIRECTORY`.
 
 ## Development and verification
+
+Start the application locally from source:
+
+```powershell
+dotnet run --project src/AIVitals.App/AIVitals.App.csproj
+```
+
+To run against an isolated data directory without modifying local Claude Code settings:
+
+```powershell
+$env:AI_VITALS_DATA_DIRECTORY = Join-Path $env:TEMP 'AIVitals.Dev'
+$env:AI_VITALS_SKIP_CLAUDE_INSTALLER = '1'
+dotnet run --project src/AIVitals.App/AIVitals.App.csproj
+```
 
 Run the full automated test suite:
 
