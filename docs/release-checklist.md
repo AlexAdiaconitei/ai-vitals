@@ -12,6 +12,20 @@ Run the whole list on a clean Windows virtual machine before tagging a stable ve
 tag (`v0.1.1-beta.1`) exists precisely so the pipeline and these checks can be rehearsed without
 offering anything to stable installations.
 
+## 0.5.0 preparation
+
+Checked on 2026-12-17 on an x64 development machine.
+
+- Release build: no warnings or errors. The Claude Code bridge output check passed.
+- Automated tests: 349 passed, none skipped (159 unit, 23 Windows, 32 integration, 135 adapter-contract).
+- NuGet audit, including transitive dependencies: no known vulnerabilities.
+- Self-contained publish for x64 and ARM64 succeeded. The x64 build stayed running in the resident
+  smoke test and reports version `0.5.0`. Nobody has run the ARM64 build.
+- The captures in `docs/images` show the 0.5.0 interface with sample data.
+
+Not done for 0.5.0: every clean-machine check below, the Windows quality matrix, and a manual pass of
+edge auto-hide on several monitors with different scaling.
+
 ## 0.3.0 preparation
 
 Revalidated on 2026-10-05 after consolidating `feat/codex-resume-after-limit` and the
@@ -63,7 +77,7 @@ unchecked: it builds both installers and attaches them to the workflow run.
 | --: | --- | --- | :-: | :-: |
 | 1 | Install | `AIVitalsApp-win-<arch>-Setup.exe` completes without an administrator prompt, and AI Vitals starts into the tray. | Pending | Pending |
 | 2 | Checksum | `Get-FileHash` of the downloaded installer matches the release notes and `SHA256SUMS.txt`. | Pending | Pending |
-| 3 | First run | Onboarding appears, both providers connect, and the About section shows the installed version and the `win-<arch>` channel. | Pending | Pending |
+| 3 | First run | Onboarding appears, every installed and signed-in provider connects, and the About section shows the installed version and the `win-<arch>` channel. | Pending | Pending |
 | 4 | Start with Windows | Enabling the option adds a `HKCU\...\Run\AIVitals` entry pointing at `%LOCALAPPDATA%\AIVitalsApp\AIVitals.App.exe`, and AI Vitals starts after signing out and back in. | Pending | Pending |
 | 5 | Update | Installing the previous version, then checking for updates, offers the new one, downloads it, and installs it only after **Install and restart**. Usage history and preferences survive. | 2026-09-05 · 0.2.0-beta.1 (dev machine) | Pending |
 | 6 | Update while the bridge is live | Applying an update with Claude Code open leaves the `statusLine` working and still pointing at `%LOCALAPPDATA%\AIVitals\bridge`, and leaves the activity hooks in both agents pointing at a helper that still exists. | Pending | Pending |

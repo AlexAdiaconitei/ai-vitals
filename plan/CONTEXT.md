@@ -6,7 +6,7 @@ This context defines how AI Vitals represents observable AI-assistant consumptio
 
 **Provider**
 
-An external AI product whose usage is monitored, such as Codex or Claude Code.
+An external AI product whose usage is monitored, such as Codex, Claude Code, Antigravity, or Gemini.
 
 _Avoid:_ model, account, adapter.
 

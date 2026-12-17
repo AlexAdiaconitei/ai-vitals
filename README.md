@@ -30,21 +30,19 @@ The application has no account system, cloud backend, or telemetry. Usage observ
 
 ## Screenshots
 
-AI Vitals has two widgets: a quota widget with three compact layouts, and an optional activity traffic light. For every quota layout below, the left image is an unedited capture of the real application window; the right image places that same capture over an AI-generated, privacy-safe cartoon editor to demonstrate its on-screen footprint. Every capture on this page comes from the running application.
-
-Some captures predate the logo refresh in 0.4.0. The header above and the [branding assets](docs/branding/README.md) show the current approved identity.
+AI Vitals has two widgets: a quota widget with five layouts, and an optional activity traffic light. Every image in this section shows the real 0.5.0 interface filled with sample data, so no account, project name or desktop content appears. For each quota layout, the right image places the widget over an AI-generated illustration of a code editor to show how much space it takes.
 
 ### Activity rings
 
 <table>
   <tr>
-    <td width="28%" align="center">
-      <img src="./docs/images/widget-rings.png" alt="Real capture of the AI Vitals activity-ring widget" width="274" /><br />
-      <sub>Real widget capture</sub>
+    <td width="36%" align="center">
+      <img src="./docs/images/widget-rings.png" alt="Activity-ring widget with Codex, Claude, Antigravity and Gemini" width="274" /><br />
+      <sub>Widget</sub>
     </td>
-    <td width="72%" align="center">
-      <img src="./docs/images/widget-rings-cartoon.png" alt="AI Vitals activity-ring widget over a cartoon code editor" /><br />
-      <sub>Real widget over a generated cartoon workspace</sub>
+    <td width="64%" align="center">
+      <img src="./docs/images/widget-rings-cartoon.png" alt="The same widget over an illustrated code editor" /><br />
+      <sub>Over an illustrated desktop, at the same scale</sub>
     </td>
   </tr>
 </table>
@@ -53,13 +51,13 @@ Some captures predate the logo refresh in 0.4.0. The header above and the [brand
 
 <table>
   <tr>
-    <td width="28%" align="center">
-      <img src="./docs/images/widget-horizontal.png" alt="Real capture of the AI Vitals horizontal-bar widget" width="390" /><br />
-      <sub>Real widget capture</sub>
+    <td width="36%" align="center">
+      <img src="./docs/images/widget-horizontal.png" alt="Horizontal-bar widget with reset countdowns for Codex, Claude, Antigravity and Gemini" width="390" /><br />
+      <sub>Widget</sub>
     </td>
-    <td width="72%" align="center">
-      <img src="./docs/images/widget-horizontal-cartoon.png" alt="AI Vitals horizontal-bar widget over a cartoon code editor" /><br />
-      <sub>Real widget over a generated cartoon workspace</sub>
+    <td width="64%" align="center">
+      <img src="./docs/images/widget-horizontal-cartoon.png" alt="The same widget over an illustrated code editor" /><br />
+      <sub>Over an illustrated desktop, at the same scale</sub>
     </td>
   </tr>
 </table>
@@ -68,13 +66,47 @@ Some captures predate the logo refresh in 0.4.0. The header above and the [brand
 
 <table>
   <tr>
-    <td width="28%" align="center">
-      <img src="./docs/images/widget-vertical.png" alt="Real capture of the AI Vitals vertical-bar widget" width="124" /><br />
-      <sub>Real widget capture</sub>
+    <td width="36%" align="center">
+      <img src="./docs/images/widget-vertical.png" alt="Vertical-bar widget with Codex, Claude, Antigravity and Gemini" width="300" /><br />
+      <sub>Widget</sub>
     </td>
-    <td width="72%" align="center">
-      <img src="./docs/images/widget-vertical-cartoon.png" alt="AI Vitals vertical-bar widget over a cartoon code editor" /><br />
-      <sub>Real widget over a generated cartoon workspace</sub>
+    <td width="64%" align="center">
+      <img src="./docs/images/widget-vertical-cartoon.png" alt="The same widget over an illustrated code editor" /><br />
+      <sub>Over an illustrated desktop, at the same scale</sub>
+    </td>
+  </tr>
+</table>
+
+### Compact horizontal strip
+
+A single row, 46 px high. Its width grows with the number of pinned providers.
+
+<table>
+  <tr>
+    <td width="36%" align="center">
+      <img src="./docs/images/widget-compact-horizontal.png" alt="Compact horizontal strip with Codex and Claude on a single row" width="390" /><br />
+      <sub>Widget</sub>
+    </td>
+    <td width="64%" align="center">
+      <img src="./docs/images/widget-compact-horizontal-cartoon.png" alt="The same widget over an illustrated code editor" /><br />
+      <sub>Over an illustrated desktop, at the same scale</sub>
+    </td>
+  </tr>
+</table>
+
+### Compact vertical strip
+
+A ribbon 106 px wide or less that sits against a screen edge.
+
+<table>
+  <tr>
+    <td width="36%" align="center">
+      <img src="./docs/images/widget-compact-vertical.png" alt="Compact vertical strip with Codex and Claude gauges" width="106" /><br />
+      <sub>Widget</sub>
+    </td>
+    <td width="64%" align="center">
+      <img src="./docs/images/widget-compact-vertical-cartoon.png" alt="The same widget over an illustrated code editor" /><br />
+      <sub>Over an illustrated desktop, at the same scale</sub>
     </td>
   </tr>
 </table>
@@ -100,13 +132,11 @@ The second widget answers a different question: not how much quota is left, but 
   </tr>
 </table>
 
-Each light carries the folder of its session when session labels are enabled, the duration of the turn it is running, and a count of tools working in parallel once there is more than one. The captures above were produced by feeding the local pipe a scripted set of sessions, so no real project name appears.
+Each light carries the folder of its session when session labels are enabled, the duration of the turn it is running, and a count of tools working in parallel once there is more than one. The folder names above are invented.
 
 ### Full dashboard
 
-![AI Vitals dashboard showing Codex and Claude Code quota status](./docs/images/dashboard.png)
-
-This is a direct capture of the running application with active, non-zero Claude Code quota windows, cropped to the exact window boundary.
+![AI Vitals dashboard showing Codex, Claude Code, Antigravity and Gemini quota cards](./docs/images/dashboard.png)
 
 ### Tray interactions
 
@@ -127,19 +157,20 @@ This is a direct capture of the running application with active, non-zero Claude
   </tr>
 </table>
 
-The right-click menu carries one tab per widget. The traffic-light tab appears only once a provider integration is enabled, so an installation that uses the quota widget alone keeps the single-tab menu it always had. All three images are direct captures of the running application, cropped to their exact window boundaries.
+The right-click menu carries one tab per widget. The traffic-light tab appears only once a provider integration is enabled, so an installation that uses the quota widget alone keeps the single-tab menu it always had.
 
 ## Features
 
 - **Live provider monitoring** for Codex, Claude Code, Antigravity, and Gemini through local integrations.
-- **Three widget layouts**: activity rings, horizontal bars, and vertical bars.
+- **Five quota widget layouts**: activity rings, horizontal bars, vertical bars, and two compact strips. The horizontal, vertical and compact layouts show the time left until each reset.
+- **Edge auto-hide** for both widgets, off by default. A hidden widget leaves a 10 px strip at the screen edge and slides out when the pointer reaches it.
 - **Optional activity traffic light** for Claude Code and Codex, implemented natively in C# as a second independent widget: one light per agent session, the running turn timed under each, and a carousel past four sessions.
 - **Tray-first workflow** with quick status, dashboard access, and widget controls.
 - **Usage history** with provider and date filters and a five-hour, daily, or weekly quota selector for charts and statistics, backed by SQLite.
 - **CSV and JSON export** for the exact data currently in view.
 - **Automatic freshness handling** for active, delayed, stale, and expired observations.
 - **English and Spanish UI**, light/dark/system themes, and Windows high-contrast support.
-- **Multi-monitor recovery** with `Ctrl+Shift+U` when a widget is off-screen or click-through is enabled.
+- **Multi-monitor recovery** with `Ctrl+Shift+U` when a widget is off-screen, hidden at an edge, or click-through is enabled.
 - **Local-first privacy** with no prompts, responses, transcripts, project paths, or raw session identifiers stored.
 
 ## How it works
@@ -151,7 +182,7 @@ The right-click menu carries one tab per widget. The traffic-light tab appears o
 | Local storage | Stores detailed observations in SQLite and preferences in JSON. |
 | Windows UI | Presents the tray menu, quick popup, dashboard, quota widget, and activity traffic light. |
 
-Codex reads quotas from the local `codex app-server` and falls back to the ChatGPT backend usage endpoint using `~/.codex/auth.json` when the CLI is absent or unreachable. Claude Code reads quotas from its local OAuth usage endpoint with `Retry-After` backoff and rejected-token holds, while the optional reversible `statusLine` bridge provides session telemetry. Antigravity queries the local `agy` CLI after a non-interactive credential preflight check. Gemini reads local OAuth credentials from Gemini CLI or OpenCode and queries Google Code Assist model quotas. The deterministic fake adapter is retained for automated tests.
+Codex reads quotas from the local `codex app-server` and falls back to the ChatGPT backend usage endpoint using `~/.codex/auth.json` when the CLI is absent or unreachable. Claude Code quotas come from the Anthropic OAuth usage endpoint, called with the credentials Claude Code keeps on this machine. The adapter waits for the time given in `Retry-After` and stops using a rejected token for one hour. The optional reversible `statusLine` bridge provides session telemetry. Antigravity queries the local `agy` CLI after a non-interactive credential preflight check. Gemini reads local OAuth credentials from Gemini CLI or OpenCode and queries Google Code Assist model quotas. The deterministic fake adapter is retained for automated tests.
 
 ## Install
 
@@ -199,9 +230,11 @@ AI Vitals starts in the notification area. Left-click the tray icon for quick st
 
 ### Quota widget controls
 
-Use the tray menu to show or hide the quota widget, change its layout, lock its position, or enable click-through. Drag any free area to move it; the widget snaps to the current monitor's work area and restores its last position at startup.
+Use the tray menu to show or hide the quota widget, change its layout, lock its position, or turn on edge auto-hide or click-through. The Widget section of the dashboard chooses which providers appear and in what order. Drag any free area to move it; the widget snaps to the current monitor's work area and restores its last position at startup.
 
-Press `Ctrl+Shift+U` to recover both widgets. This makes them visible, disables click-through, unlocks them, and moves them to the monitor containing the pointer.
+With edge auto-hide on, the widget docks to the nearest monitor edge and slides away, leaving a strip 10 px wide, or 5 px for the compact vertical layout. Move the pointer onto the strip to bring it back. It hides again 650 ms after the pointer leaves. Auto-hide and click-through cannot be on together, because a click-through widget never sees the pointer. The traffic light has the same option with its own switch.
+
+Press `Ctrl+Shift+U` to recover both widgets. This makes them visible, disables click-through and edge auto-hide, unlocks them, and moves them to the monitor containing the pointer.
 
 ### Activity traffic light
 
@@ -211,14 +244,13 @@ Connections also lists Codex threads whose last turn failed at a usage limit. En
 
 While automatic continuation is enabled, AI Vitals checks every three minutes. Starting during an existing five-hour block can still associate that failure with its current window. The card shows the last successful check and any threads that could not be read; one unsupported history does not hide other failures. Continuation requires a fresh quota reading and explicit backend authorization. The shared daemon connection uses WebSocket over its local control socket, while private metadata readers use JSONL over stdio. Only one AI Vitals instance can own a data directory. A bounded `codex-resume.jsonl` file in the app data directory records scan failures and continuation decisions without prompts, titles or project paths. See the [Codex architecture verification](docs/codex-resume-architecture-audit.md) for tested behavior and remaining release checks.
 
-
-There is one light per agent session. The widget holds at most two rows by two columns, at the width of the vertical quota widget: one session is a single narrow light, two sit side by side, three place the odd one centred on the second row, and past four the widget pages through them every five seconds, pausing while the pointer rests on it.
+There is one light per agent session. The widget holds at most two rows by two columns. One session is a single narrow light, two sit side by side, three place the odd one centred on the second row, and past four the widget pages through them every five seconds, pausing while the pointer rests on it.
 
 Under each light is the duration of the turn it is running, counted from the prompt AI Vitals saw. A turn already under way when the application starts is shown as a lower bound with a leading `~`, because its real beginning cannot be recovered, and a session that goes quiet stops counting instead of implying the agent is still working. A number beside a light counts tools running in parallel, and appears only from two upward, where the colour alone cannot tell you.
 
 **Show session folder** is off by default. Enabling it labels each light with the last directory name of its session, so concurrent sessions can be told apart. A name too wide for its light slides between its two ends and trims to an ellipsis instead when Windows animations are off or high contrast is on; the full name is always in the tooltip.
 
-Once either integration is enabled, the tray menu carries one tab per widget. The traffic-light tab has the same show, lock, click-through and recover actions, a shortcut to its settings, and a read-only row with the current state and session count. Without an enabled integration the tab strip is not shown at all. The Widget settings tab previews the traffic light next to the quota widget.
+Once either integration is enabled, the tray menu carries one tab per widget. The traffic-light tab has the same show, lock, auto-hide, click-through and recover actions, a shortcut to its settings, and a read-only row with the current state and session count. Without an enabled integration the tab strip is not shown at all. The Widget settings tab previews the traffic light next to the quota widget.
 
 ## Privacy
 
@@ -283,7 +315,7 @@ Publishing is driven by tags: pushing `v0.1.0` runs [.github/workflows/release.y
 
 ## Project status
 
-The domain model, local persistence, live Codex and Claude Code adapters, both widgets, quick popup, dashboard, history, export, localization, themes, accessibility support, and the installer and update channel are implemented. The remaining release gates are the full Windows 10/11, x64/ARM64, and 100/150/200% DPI matrix documented in [docs/quality-matrix.md](docs/quality-matrix.md), and the clean-machine checks in [docs/release-checklist.md](docs/release-checklist.md).
+The domain model, local persistence, live Codex, Claude Code, Antigravity and Gemini adapters, both widgets, quick popup, dashboard, history, export, localization, themes, accessibility support, and the installer and update channel are implemented. The remaining release gates are the full Windows 10/11, x64/ARM64, and 100/150/200% DPI matrix documented in [docs/quality-matrix.md](docs/quality-matrix.md), and the clean-machine checks in [docs/release-checklist.md](docs/release-checklist.md).
 
 ## AI-assisted development
 
@@ -305,7 +337,7 @@ The AI Vitals codebase was created with AI assistance through **Codex, powered b
 
 ## About Me
 
-**AlexAdiaconitei** — [Software engineer specialized in backend development with Java and Spring Boot, comfortable working with JavaScript and Python. I enjoy building personal projects to keep learning, with a growing interest in infrastructure.]
+**AlexAdiaconitei**. Software engineer specialized in backend development with Java and Spring Boot, comfortable working with JavaScript and Python. I enjoy building personal projects to keep learning, with a growing interest in infrastructure.
 
 - GitHub: [@AlexAdiaconitei](https://github.com/AlexAdiaconitei)
 - LinkedIn: [Alex Adiaconitei](https://www.linkedin.com/in/alexadiaconitei/)

@@ -21,7 +21,7 @@ The two implementations reviewed query `https://api.anthropic.com/api/oauth/usag
 
 The response may contain `five_hour`, `seven_day`, `seven_day_sonnet`, `seven_day_opus`, and future windows. Iterate over objects containing `utilization` instead of limiting the parser to two names. Reload the token on every refresh because Claude Code may rotate it during a session.
 
-In AI Vitals, the OAuth endpoint is authoritative for quotas. `statusLine` remains a fallback and a source of session token/cost data. A failed poll keeps the last valid value and never creates a zero-valued observation.
+In AI Vitals, the OAuth endpoint is the main quota source. `statusLine` is a fallback and a source of session token and cost data. Within one reset window, a higher `statusLine` reading replaces a lower OAuth reading, because the OAuth response can lag. A failed poll keeps the last valid value and never creates a zero-valued observation.
 
 ## Future candidates
 

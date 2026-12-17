@@ -289,7 +289,7 @@ Left-click opens the quick-status popup immediately, without waiting for the dou
 - The summary combines quotas, chart, widget preview, observations, and adapter health.
 - The Widget section previews the selected mode with current data.
 - The history table shows `Time`, `Provider`, `Capability`, `Value`, and `Context`. Technical quality remains in storage/export and is not a visual column.
-- History offers five-hour and weekly account quota trends. The period selector refreshes the graph and summary statistics together; provider/date filters still govern the observation table and exports. Missing periods stay empty, and model/client-specific weekly quotas never stand in for the account quota.
+- History offers five-hour, daily, and weekly account quota trends. The period selector refreshes the graph and summary statistics together; provider/date filters still govern the observation table and exports. Missing periods stay empty, and model/client-specific weekly quotas never stand in for the account quota.
 - Format units for people: `45.7 s`, `3 min 05 s`, `40%`, `1,180 tokens`, `1.6628 USD`; never expose `45678 milliseconds`.
 - Context may show the model, `Account`, or a short pseudonymous session identifier. Never show prompts or full paths. The paused Codex card may show a leaf project name; private thread titles require its separate, off-by-default opt-in and are never persisted.
 - The header places **Recover widget** next to the shortcut and explains it in a tooltip.
@@ -334,7 +334,10 @@ Avoid:
 | Runtime theme and language | `src/AIVitals.App/WindowsAppearance.cs` |
 | Dashboard | `src/AIVitals.App/MainWindow.xaml` |
 | Widget | `src/AIVitals.App/WidgetWindow.xaml` |
-| Widget geometry | `src/AIVitals.App/WidgetWindow.xaml.cs` |
+| Widget geometry | `src/AIVitals.App/WidgetGeometry.cs` |
+| Edge auto-hide | `src/AIVitals.App/WidgetEdgeAutoHideController.cs` |
+| Compact strip text and gauges | `src/AIVitals.Application/CompactQuotaFormatter.cs` |
+| Provider names, marks, and brushes | `src/AIVitals.App/ProviderCatalog.cs` |
 | Widget projection | `src/AIVitals.App/WidgetViewModel.cs` |
 | Activity state and IPC | `src/AIVitals.AgentActivity/` |
 | Activity hook helper | `src/AIVitals.AgentActivity.Hook/` |
@@ -362,8 +365,8 @@ Before accepting a visual change:
 - [ ] Labels are short and units are human-readable.
 - [ ] No prompts, paths, private titles, or credentials are exposed.
 - [ ] Geometry changes are verified at 100%, 150%, and 200% scaling.
-- [ ] Dashboard, popup, tray, all three quota layouts, and the activity traffic light at one, three, and five sessions are visually captured.
+- [ ] Dashboard, popup, tray, all five quota layouts, edge auto-hide, and the activity traffic light at one, three, and five sessions are visually captured.
 - [ ] Motion is verified with animations disabled and in high contrast, where the carousel swaps instantly and long labels trim instead of sliding.
 - [ ] This document is updated when a design-system rule changes.
 
-The baseline automated check is `scripts/verify-windows-quality-matrix.ps1`. Supplement it with visual inspection of the tray, all three quota geometries, and the activity traffic light at one, three, and five sessions, because they are independent windows outside the dashboard.
+The baseline automated check is `scripts/verify-windows-quality-matrix.ps1`. Supplement it with visual inspection of the tray, all five quota geometries, and the activity traffic light at one, three, and five sessions, because they are independent windows outside the dashboard.
