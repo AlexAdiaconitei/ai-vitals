@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AI Vitals — local-first quota monitor for Codex and Claude Code</title>
-<meta name="description" content="AI Vitals is a Windows tray app that reads Codex and Claude Code usage from your own machine and shows it in an always-on-top widget, a quick popup, and a full dashboard. No account, no backend, no telemetry." />
+<title>AI Vitals: local-first quota monitor for AI coding assistants</title>
+<meta name="description" content="AI Vitals is a Windows tray app that shows your Codex, Claude Code, Antigravity and Gemini quotas in an always-on-top widget, a quick popup, and a full dashboard. No account, no backend, no telemetry." />
 <meta name="theme-color" content="#07111F" />
 <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="assets/brand/favicon.ico" sizes="16x16 32x32 48x48" />
@@ -12,8 +12,8 @@
 <link rel="manifest" href="assets/brand/site.webmanifest" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://alexadiaconitei.github.io/ai-vitals/" />
-<meta property="og:title" content="AI Vitals — local-first quota monitor for Codex and Claude Code" />
-<meta property="og:description" content="Windows tray app for AI coding assistant quotas. Widget, quick popup, dashboard. Local-first, no telemetry." />
+<meta property="og:title" content="AI Vitals: local-first quota monitor for AI coding assistants" />
+<meta property="og:description" content="Windows tray app for Codex, Claude Code, Antigravity and Gemini quotas. Widget, quick popup, dashboard. Local-first, no telemetry." />
 <meta property="og:image" content="https://alexadiaconitei.github.io/ai-vitals/assets/img/dashboard.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -90,12 +90,14 @@
               <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
                 <g transform="rotate(-90 32 32)">
                   <circle class="rings__track" cx="32" cy="32" r="27" />
-                  <circle class="rings__arc" cx="32" cy="32" r="27" data-arc="71" />
+                  <circle class="rings__track" cx="32" cy="32" r="20" />
+                  <circle class="rings__arc rings__arc--dim" cx="32" cy="32" r="27" data-arc="71" />
+                  <circle class="rings__arc" cx="32" cy="32" r="20" data-arc="38" />
                 </g>
               </svg>
-              <span class="rings__value mono">71%</span>
+              <span class="rings__value mono">38%</span>
             </div>
-            <p class="mini__bands mono"><span><b>W</b> 71%</span></p>
+            <p class="mini__bands mono"><span><b>5H</b> 38%</span><span class="is-dim"><b>W</b> 71%</span></p>
           </div>
 
           <div class="mini__cell prov--claude">
@@ -108,17 +110,17 @@
                 <g transform="rotate(-90 32 32)">
                   <circle class="rings__track" cx="32" cy="32" r="27" />
                   <circle class="rings__track" cx="32" cy="32" r="20" />
-                  <circle class="rings__arc rings__arc--dim" cx="32" cy="32" r="27" data-arc="81" />
-                  <circle class="rings__arc" cx="32" cy="32" r="20" data-arc="4" />
+                  <circle class="rings__arc rings__arc--dim" cx="32" cy="32" r="27" data-arc="62" />
+                  <circle class="rings__arc" cx="32" cy="32" r="20" data-arc="24" />
                 </g>
               </svg>
-              <span class="rings__value mono">4%</span>
+              <span class="rings__value mono">24%</span>
             </div>
-            <p class="mini__bands mono"><span><b>5H</b> 4%</span><span class="is-dim"><b>W</b> 81%</span></p>
+            <p class="mini__bands mono"><span><b>5H</b> 24%</span><span class="is-dim"><b>W</b> 62%</span></p>
           </div>
         </div>
       </div>
-      <p class="mono rail__note" data-i18n="rail.note">Reads local provider data only.</p>
+      <p class="mono rail__note" data-i18n="rail.note">Uses the sign-ins already on your PC.</p>
     </div>
   </nav>
 
@@ -129,7 +131,7 @@
       <div class="hero__copy">
         <p class="eyebrow mono" data-i18n="hero.eyebrow">WINDOWS TRAY · LOCAL-FIRST</p>
         <h1 class="hero__title" data-i18n="hero.title">Your AI quotas, always in sight.</h1>
-        <p class="hero__sub" data-i18n="hero.sub">AI Vitals reads Codex and Claude Code usage from your own machine and shows it in an always-on-top widget, a tray popup, and a full dashboard. No account, no backend, no telemetry.</p>
+        <p class="hero__sub" data-i18n="hero.sub">Codex, Claude Code, Antigravity and Gemini quotas in an always-on-top Windows widget, a tray popup and a full dashboard. AI Vitals uses the sign-ins already on your PC. No account, no backend, no telemetry.</p>
         <div class="hero__cta">
           <a class="btn btn--primary" href="https://github.com/AlexAdiaconitei/ai-vitals/releases/latest/download/AIVitalsApp-win-x64-Setup.exe">
             <svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>
@@ -173,6 +175,19 @@
             <ul class="wins">
               <li class="win">
                 <div class="win__top">
+                  <span class="win__label" data-i18n="hero.win.5h">5 hours</span>
+                  <span class="win__pct mono" data-count="38">38%</span>
+                </div>
+                <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="38"
+                     data-i18n-label="hero.a11y.codex5h" aria-label="Codex, 5-hour window, 38 percent used">
+                  <span class="meter__fill" data-fill="38"></span>
+                </div>
+                <p class="win__foot mono">
+                  <span class="win__clock"><span data-i18n="hero.win.resets">RESETS IN</span> <time data-window="codex-5h">—</time></span>
+                </p>
+              </li>
+              <li class="win">
+                <div class="win__top">
                   <span class="win__label" data-i18n="hero.win.week">Week</span>
                   <span class="win__pct mono" data-count="71">71%</span>
                 </div>
@@ -197,11 +212,11 @@
               <li class="win">
                 <div class="win__top">
                   <span class="win__label" data-i18n="hero.win.5h">5 hours</span>
-                  <span class="win__pct mono" data-count="4">4%</span>
+                  <span class="win__pct mono" data-count="24">24%</span>
                 </div>
-                <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"
-                     data-i18n-label="hero.a11y.claude5h" aria-label="Claude Code, 5-hour window, 4 percent used">
-                  <span class="meter__fill" data-fill="4"></span>
+                <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="24"
+                     data-i18n-label="hero.a11y.claude5h" aria-label="Claude Code, 5-hour window, 24 percent used">
+                  <span class="meter__fill" data-fill="24"></span>
                 </div>
                 <p class="win__foot mono">
                   <span class="win__clock"><span data-i18n="hero.win.resets">RESETS IN</span> <time data-window="claude-5h">—</time></span>
@@ -210,11 +225,11 @@
               <li class="win">
                 <div class="win__top">
                   <span class="win__label" data-i18n="hero.win.week">Week</span>
-                  <span class="win__pct mono" data-count="81">81%</span>
+                  <span class="win__pct mono" data-count="62">62%</span>
                 </div>
-                <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="81"
-                     data-i18n-label="hero.a11y.claudeWeek" aria-label="Claude Code, week window, 81 percent used">
-                  <span class="meter__fill" data-fill="81"></span>
+                <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"
+                     data-i18n-label="hero.a11y.claudeWeek" aria-label="Claude Code, week window, 62 percent used">
+                  <span class="meter__fill" data-fill="62"></span>
                 </div>
                 <p class="win__foot mono">
                   <span class="win__clock"><span data-i18n="hero.win.resets">RESETS IN</span> <time data-window="claude-week">—</time></span>
@@ -230,8 +245,8 @@
     <section class="section" id="layouts">
       <header class="section__head">
         <p class="eyebrow mono" data-i18n="layouts.eyebrow">WIDGET</p>
-        <h2 class="section__title" data-i18n="layouts.title">Three layouts. Pick the one your desk has room for.</h2>
-        <p class="section__lede" data-i18n="layouts.lede">The widget stays on top, can be locked in place or made click-through, and returns with Ctrl+Shift+U if it ends up on a monitor you unplugged. Switch layout here to see each capture at its real size.</p>
+        <h2 class="section__title" data-i18n="layouts.title">Five layouts. Pick the one your desk has room for.</h2>
+        <p class="section__lede" data-i18n="layouts.lede">The widget stays on top. You can lock it, make it click-through, or let it hide at the screen edge until the pointer reaches it. Ctrl+Shift+U brings it back if it ends up on a monitor you unplugged. Switch layout here to see each one at its real size.</p>
       </header>
 
       <div class="switcher" role="tablist" data-i18n-label="layouts.tablist" aria-label="Widget layout">
@@ -247,11 +262,19 @@
           <svg viewBox="0 0 24 24" aria-hidden="true" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 20V6M12 20v-9M17 20V9"/></svg>
           <span data-i18n="layouts.tab.vertical">Vertical</span>
         </button>
+        <button class="seg" role="tab" id="tab-compacth" aria-controls="panel-compacth" aria-selected="false" tabindex="-1" data-layout="compacth">
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="8" width="19" height="8" rx="4"/><path d="M7 12h3M14 12h3"/></svg>
+          <span data-i18n="layouts.tab.compacth">Compact horizontal</span>
+        </button>
+        <button class="seg" role="tab" id="tab-compactv" aria-controls="panel-compactv" aria-selected="false" tabindex="-1" data-layout="compactv">
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="2.5" width="8" height="19" rx="4"/><path d="M12 7v3M12 14v3"/></svg>
+          <span data-i18n="layouts.tab.compactv">Compact vertical</span>
+        </button>
       </div>
 
       <div class="stage">
         <div class="stage__bar">
-          <span class="mono stage__dims" id="stageDims">274 × 178 px</span>
+          <span class="mono stage__dims" id="stageDims">274 × 294 px</span>
           <label class="toggle">
             <input type="checkbox" id="ctxToggle" />
             <span class="toggle__track" aria-hidden="true"><span class="toggle__knob"></span></span>
@@ -261,20 +284,26 @@
 
         <div class="stage__view" id="stageView">
           <figure class="shot shot--widget" role="tabpanel" id="panel-rings" aria-labelledby="tab-rings">
-            <img src="assets/img/widget-rings.png" width="274" height="178" data-i18n-alt="layouts.alt.rings" alt="Activity-ring widget showing Codex at 71 percent and Claude at 4 and 81 percent" />
+            <img src="assets/img/widget-rings.png" width="274" height="294" data-i18n-alt="layouts.alt.rings" alt="Activity-ring widget with Codex, Claude, Antigravity and Gemini" />
           </figure>
           <figure class="shot shot--widget is-hidden" role="tabpanel" id="panel-horizontal" aria-labelledby="tab-horizontal" hidden>
-            <img src="assets/img/widget-horizontal.png" width="420" height="117" data-i18n-alt="layouts.alt.horizontal" alt="Horizontal-bar widget with one bar per quota window" />
+            <img src="assets/img/widget-horizontal.png" width="584" height="210" data-i18n-alt="layouts.alt.horizontal" alt="Horizontal-bar widget with one bar and one reset countdown per quota window" />
           </figure>
           <figure class="shot shot--widget is-hidden" role="tabpanel" id="panel-vertical" aria-labelledby="tab-vertical" hidden>
-            <img src="assets/img/widget-vertical.png" width="144" height="420" data-i18n-alt="layouts.alt.vertical" alt="Vertical-bar widget, a narrow column of quota bars" />
+            <img src="assets/img/widget-vertical.png" width="370" height="420" data-i18n-alt="layouts.alt.vertical" alt="Vertical-bar widget with one column of bars per provider" />
+          </figure>
+          <figure class="shot shot--widget is-hidden" role="tabpanel" id="panel-compacth" aria-labelledby="tab-compacth" hidden>
+            <img src="assets/img/widget-compact-horizontal.png" width="523" height="46" data-i18n-alt="layouts.alt.compacth" alt="Compact horizontal strip with Codex and Claude on one row" />
+          </figure>
+          <figure class="shot shot--widget is-hidden" role="tabpanel" id="panel-compactv" aria-labelledby="tab-compactv" hidden>
+            <img src="assets/img/widget-compact-vertical.png" width="106" height="236" data-i18n-alt="layouts.alt.compactv" alt="Compact vertical strip with small Codex and Claude gauges" />
           </figure>
           <figure class="shot shot--ctx is-hidden" id="panel-ctx" hidden>
             <img id="ctxImage" src="assets/img/widget-rings-cartoon.png" width="1672" height="941" data-i18n-alt="layouts.alt.ctx" alt="The widget floating over an illustrated code editor, showing its real footprint" />
           </figure>
         </div>
 
-        <p class="stage__note mono" id="stageNote" data-i18n="layouts.note.rings">Rings: one arc per quota window, longest outside, shortest inside.</p>
+        <p class="stage__note mono" id="stageNote" data-i18n="layouts.note.rings">Rings: one arc per quota window, longest outside, shortest inside. Up to four providers.</p>
       </div>
     </section>
 
@@ -309,7 +338,7 @@
 
         <div class="stage__view" id="activityView">
           <figure class="shot shot--widget" role="tabpanel" id="panel-single" aria-labelledby="tab-single">
-            <img src="assets/img/activity-single.png" width="108" height="161" data-i18n-alt="activity.alt.single" alt="Traffic light with a single red light labelled AI Vitals, counting the running turn" />
+            <img src="assets/img/activity-single.png" width="108" height="161" data-i18n-alt="activity.alt.single" alt="Traffic light with a single red light labelled ai-vitals, counting the running turn" />
           </figure>
           <figure class="shot shot--widget is-hidden" role="tabpanel" id="panel-grid" aria-labelledby="tab-grid" hidden>
             <img src="assets/img/activity-grid.png" width="178" height="271" data-i18n-alt="activity.alt.grid" alt="Traffic light with three lights: two on the first row and one centred below" />
@@ -319,7 +348,7 @@
           </figure>
         </div>
 
-        <p class="stage__note mono" id="activityNote" data-i18n="activity.note.single">One session: a single narrow light, as wide as the vertical quota widget.</p>
+        <p class="stage__note mono" id="activityNote" data-i18n="activity.note.single">One session: a single light, 108 px wide. The time under it is the turn now running.</p>
       </div>
     </section>
 
@@ -340,9 +369,9 @@
       <div class="screens">
         <figure class="shot shot--screen" role="tabpanel" id="panel-dashboard" aria-labelledby="tab-dashboard">
           <button class="zoom" type="button" data-zoom="assets/img/dashboard.png" data-i18n-label="screens.zoom">
-            <img src="assets/img/dashboard.png" width="1440" height="860" data-i18n-alt="screens.alt.dashboard" alt="AI Vitals dashboard with Codex and Claude Code quota cards" />
+            <img src="assets/img/dashboard.png" width="1440" height="1100" data-i18n-alt="screens.alt.dashboard" alt="AI Vitals dashboard with Codex, Claude Code, Antigravity and Gemini quota cards" />
           </button>
-          <figcaption data-i18n="screens.cap.dashboard">Summary, history with provider and date filters, connections, widget preview, privacy and appearance — in the app's own dark theme.</figcaption>
+          <figcaption data-i18n="screens.cap.dashboard">Summary, history by five-hour, daily or weekly quota, connections, widget preview, privacy and appearance. Shown in the dark theme with sample data.</figcaption>
         </figure>
         <figure class="shot shot--screen is-hidden" role="tabpanel" id="panel-quick" aria-labelledby="tab-quick" hidden>
           <button class="zoom" type="button" data-zoom="assets/img/tray-quick-status.png" data-i18n-label="screens.zoom">
@@ -352,9 +381,9 @@
         </figure>
         <figure class="shot shot--screen is-hidden" role="tabpanel" id="panel-tray" aria-labelledby="tab-tray" hidden>
           <button class="zoom" type="button" data-zoom="assets/img/tray-menu.png" data-i18n-label="screens.zoom">
-            <img src="assets/img/tray-menu.png" width="344" height="502" data-i18n-alt="screens.alt.tray" alt="Tray popover with one tab per widget, showing the quota widget actions, layout and appearance controls" />
+            <img src="assets/img/tray-menu.png" width="344" height="542" data-i18n-alt="screens.alt.tray" alt="Tray popover with one tab per widget, showing the quota widget actions, layout and appearance controls" />
           </button>
-          <figcaption data-i18n="screens.cap.tray">Right click: show or hide, lock, click-through, recover, move to another display, layout and theme.</figcaption>
+          <figcaption data-i18n="screens.cap.tray">Right click: one tab per widget. Show or hide, lock, hide at the edge, click-through, recover, move to another display, layout and theme. The traffic-light tab appears once an integration is enabled.</figcaption>
         </figure>
       </div>
     </section>
@@ -369,17 +398,17 @@
         <li class="card">
           <span class="card__mark dot dot--blue"></span>
           <h3 data-i18n="features.f1.t">Real provider data</h3>
-          <p data-i18n="features.f1.d">Codex through its local app server, Claude Code through its local OAuth usage endpoint. Only what each provider publishes.</p>
+          <p data-i18n="features.f1.d">Codex through its app server, Antigravity through its agy CLI, and Claude Code and Gemini through their own usage endpoints. It shows only what each provider publishes.</p>
         </li>
         <li class="card">
           <span class="card__mark dot dot--orange"></span>
           <h3 data-i18n="features.f3.t">History and export</h3>
-          <p data-i18n="features.f3.d">Local SQLite history with provider and date filters. Export exactly what is on screen to CSV or JSON.</p>
+          <p data-i18n="features.f3.d">Local SQLite history with provider, date and quota-period filters. Export exactly what is on screen to CSV or JSON.</p>
         </li>
         <li class="card">
           <span class="card__mark dot dot--teal"></span>
           <h3 data-i18n="features.f4.t">Stays out of the way</h3>
-          <p data-i18n="features.f4.d">Lock the widget, make it click-through, snap it to any monitor, or bring it back with Ctrl+Shift+U.</p>
+          <p data-i18n="features.f4.d">Lock the widget, make it click-through, hide it at a screen edge, snap it to any monitor, or bring it back with Ctrl+Shift+U.</p>
         </li>
       </ul>
     </section>
@@ -410,7 +439,7 @@
             <li data-i18n="privacy.yes.3">Session identifiers, pseudonymized locally with HMAC</li>
           </ul>
           <p class="privacy__path mono">%LOCALAPPDATA%\AIVitals</p>
-          <p class="privacy__note" data-i18n="privacy.note">No account, no backend, no update ping. Raw provider payloads are discarded once the allowlisted fields are read.</p>
+          <p class="privacy__note" data-i18n="privacy.note">No account and no backend. The app contacts your providers to read quotas and GitHub to check for new versions, which you can turn off. Raw provider payloads are discarded once the allowlisted fields are read.</p>
         </div>
       </div>
     </section>
@@ -420,7 +449,7 @@
       <header class="section__head">
         <p class="eyebrow mono" data-i18n="install.eyebrow">GET IT</p>
         <h2 class="section__title" data-i18n="install.title">One installer, then it lives in the tray.</h2>
-        <p class="section__lede" data-i18n="install.lede">Windows 10 22H2 or Windows 11, and Codex or Claude Code signed in locally for live data. Pick the build that matches your CPU — x64 for most machines, ARM64 for Snapdragon and other Arm laptops.</p>
+        <p class="section__lede" data-i18n="install.lede">Windows 10 22H2 or Windows 11, and Codex, Claude Code, Antigravity or Gemini CLI signed in locally for live data. Pick the build that matches your CPU: x64 for most machines, ARM64 for Snapdragon and other Arm laptops.</p>
       </header>
 
       <div class="dl">

@@ -635,7 +635,6 @@ a { color: inherit; }
 .shot--widget img {
   image-rendering: -webkit-optimize-contrast;
   filter: drop-shadow(0 6px 20px rgba(0, 0, 0, .5));
-  width: auto;
   max-width: 100%;
 }
 .shot--ctx img { border-radius: var(--r-card); border: 1px solid var(--line); }

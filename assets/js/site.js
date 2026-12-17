@@ -17,13 +17,13 @@
       'nav.privacy': 'Privacy',
       'nav.install': 'Download',
       'nav.about': 'About me',
-      'rail.note': 'Reads local provider data only.',
+      'rail.note': 'Uses the sign-ins already on your PC.',
       'topbar.version': 'latest',
       'topbar.version.live': '{version}',
 
       'hero.eyebrow': 'WINDOWS TRAY · LOCAL-FIRST',
       'hero.title': 'Your AI quotas, always in sight.',
-      'hero.sub': 'AI Vitals reads Codex and Claude Code usage from your own machine and shows it in an always-on-top widget, a tray popup, and a full dashboard. No account, no backend, no telemetry.',
+      'hero.sub': 'Codex, Claude Code, Antigravity and Gemini quotas in an always-on-top Windows widget, a tray popup and a full dashboard. AI Vitals uses the sign-ins already on your PC. No account, no backend, no telemetry.',
       'hero.cta.code': 'Source on GitHub',
       'hero.cta.kofi': 'Support on Ko-fi',
       'hero.cta.x64': 'Download for Windows · x64',
@@ -32,31 +32,37 @@
       'hero.foot': 'Windows 10 22H2 or Windows 11 · .exe installer, nothing else to set up.',
       'hero.foot.live': '{version} · Windows 10 22H2 or Windows 11 · .exe installer, nothing else to set up.',
       'hero.panel.label': 'Sample reading: Codex and Claude Code quota windows',
-      'hero.panel.stamp': 'CAPTURE · 5 AUG 18:54',
       'hero.panel.available': 'AVAILABLE',
       'hero.win.week': 'Week',
       'hero.win.5h': '5 hours',
       'hero.win.resets': 'RESETS IN',
       'hero.a11y.codexWeek': 'Codex, week window, 71 percent used',
-      'hero.a11y.claude5h': 'Claude Code, 5-hour window, 4 percent used',
-      'hero.a11y.claudeWeek': 'Claude Code, week window, 81 percent used',
+      'hero.a11y.codex5h': 'Codex, 5-hour window, 38 percent used',
+      'hero.a11y.claude5h': 'Claude Code, 5-hour window, 24 percent used',
+      'hero.a11y.claudeWeek': 'Claude Code, week window, 62 percent used',
 
       'layouts.eyebrow': 'WIDGET',
-      'layouts.title': 'Three layouts. Pick the one your desk has room for.',
-      'layouts.lede': 'The widget stays on top, can be locked in place or made click-through, and returns with Ctrl+Shift+U if it ends up on a monitor you unplugged. Switch layout here to see each capture at its real size.',
+      'layouts.title': 'Five layouts. Pick the one your desk has room for.',
+      'layouts.lede': 'The widget stays on top. You can lock it, make it click-through, or let it hide at the screen edge until the pointer reaches it. Ctrl+Shift+U brings it back if it ends up on a monitor you unplugged. Switch layout here to see each one at its real size.',
       'layouts.tablist': 'Widget layout',
       'layouts.tab.rings': 'Rings',
       'layouts.tab.horizontal': 'Horizontal',
       'layouts.tab.vertical': 'Vertical',
+      'layouts.tab.compacth': 'Compact horizontal',
+      'layouts.tab.compactv': 'Compact vertical',
       'layouts.toggle': 'Show it on a desktop',
-      'layouts.alt.rings': 'Activity-ring widget showing Codex at 71 percent and Claude at 4 and 81 percent',
-      'layouts.alt.horizontal': 'Horizontal-bar widget with one bar per quota window',
-      'layouts.alt.vertical': 'Vertical-bar widget, a narrow column of quota bars',
+      'layouts.alt.rings': 'Activity-ring widget with Codex, Claude, Antigravity and Gemini',
+      'layouts.alt.horizontal': 'Horizontal-bar widget with one bar and one reset countdown per quota window',
+      'layouts.alt.vertical': 'Vertical-bar widget with one column of bars per provider',
+      'layouts.alt.compacth': 'Compact horizontal strip with Codex and Claude on one row',
+      'layouts.alt.compactv': 'Compact vertical strip with small Codex and Claude gauges',
       'layouts.alt.ctx': 'The widget floating over an illustrated code editor, showing its real footprint',
-      'layouts.note.rings': 'Rings: one arc per quota window, longest outside, shortest inside.',
-      'layouts.note.horizontal': 'Horizontal bars: fixed 420 px width, one row per provider and window.',
-      'layouts.note.vertical': 'Vertical bars: a 420 px column for a screen edge, provider icons only.',
-      'layouts.ctxnote': 'Real capture placed over an illustrated workspace, at the same scale.',
+      'layouts.note.rings': 'Rings: one arc per quota window, longest outside, shortest inside. Up to four providers.',
+      'layouts.note.horizontal': 'Horizontal bars: one row per quota window, with the time left until it resets.',
+      'layouts.note.vertical': 'Vertical bars: 420 px tall, with provider icons instead of names.',
+      'layouts.note.compacth': 'Compact horizontal: a single row, 46 px high. It gets wider with each provider you pin.',
+      'layouts.note.compactv': 'Compact vertical: up to 106 px wide, made for a screen edge. Hidden, it leaves a 5 px strip.',
+      'layouts.ctxnote': 'Real widget with sample data over an illustrated desktop, at the same scale.',
       'activity.eyebrow': 'TRAFFIC LIGHT',
       'activity.title': 'A second widget: what your agents are doing, right now.',
       'activity.lede': 'Green is waiting, yellow is thinking, red is a tool running, grey is no signal. Each light counts how long its turn has been going. One light per session, so several agents at once stay legible. It is opt-in per provider, lives only in memory, and never sees a prompt or a path.',
@@ -64,10 +70,10 @@
       'activity.tab.single': 'One session',
       'activity.tab.grid': 'Three',
       'activity.tab.carousel': 'Five or more',
-      'activity.alt.single': 'Traffic light with a single red light labelled AI Vitals, counting the running turn',
+      'activity.alt.single': 'Traffic light with a single red light labelled ai-vitals, counting the running turn',
       'activity.alt.grid': 'Traffic light with three lights: two on the first row and one centred below',
       'activity.alt.carousel': 'Traffic light with four lights in a two by two grid and page dots underneath',
-      'activity.note.single': 'One session: a single narrow light, as wide as the vertical quota widget. The time under it is the turn now running.',
+      'activity.note.single': 'One session: a single light, 108 px wide. The time under it is the turn now running.',
       'activity.note.grid': 'Three sessions: two on top, the odd one centred below. The number beside a light counts tools running in parallel.',
       'activity.note.carousel': 'Past four sessions the widget pages instead of growing: two by two, a new page every five seconds, held while the pointer rests on it.',
 
@@ -79,23 +85,23 @@
       'screens.tab.quick': 'Quick status',
       'screens.tab.tray': 'Tray controls',
       'screens.zoom': 'Open the capture at full size',
-      'screens.alt.dashboard': 'AI Vitals dashboard with Codex and Claude Code quota cards',
+      'screens.alt.dashboard': 'AI Vitals dashboard with Codex, Claude Code, Antigravity and Gemini quota cards',
       'screens.alt.quick': 'Quick status popup listing live quota windows',
       'screens.alt.tray': 'Tray popover with one tab per widget, showing the quota widget actions, layout and appearance controls',
-      'screens.cap.dashboard': "Summary, history with provider and date filters, connections, widget preview, privacy and appearance — in the app's own dark theme.",
+      'screens.cap.dashboard': 'Summary, history by five-hour, daily or weekly quota, connections, widget preview, privacy and appearance. Shown in the dark theme with sample data.',
       'screens.cap.quick': 'Left click: live quota windows and widget shortcuts, without opening the dashboard.',
-      'screens.cap.tray': 'Right click: one tab per widget. Show or hide, lock, click-through, recover, move to another display, layout and theme. The traffic-light tab appears once an integration is enabled.',
+      'screens.cap.tray': 'Right click: one tab per widget. Show or hide, lock, hide at the edge, click-through, recover, move to another display, layout and theme. The traffic-light tab appears once an integration is enabled.',
 
       'features.eyebrow': 'WHAT IT DOES',
       'features.title': 'Built like an instrument, not a dashboard product.',
       'features.f1.t': 'Real provider data',
-      'features.f1.d': 'Codex through its local app server, Claude Code through its local OAuth usage endpoint. Only what each provider publishes.',
+      'features.f1.d': 'Codex through its app server, Antigravity through its agy CLI, and Claude Code and Gemini through their own usage endpoints. It shows only what each provider publishes.',
       'features.f2.t': 'Honest freshness',
       'features.f2.d': 'Active, delayed, stale and expired readings are labelled as such. An absent value shows as waiting, never as 0%.',
       'features.f3.t': 'History and export',
-      'features.f3.d': 'Local SQLite history with provider and date filters. Export exactly what is on screen to CSV or JSON.',
+      'features.f3.d': 'Local SQLite history with provider, date and quota-period filters. Export exactly what is on screen to CSV or JSON.',
       'features.f4.t': 'Stays out of the way',
-      'features.f4.d': 'Lock the widget, make it click-through, snap it to any monitor, or bring it back with Ctrl+Shift+U.',
+      'features.f4.d': 'Lock the widget, make it click-through, hide it at a screen edge, snap it to any monitor, or bring it back with Ctrl+Shift+U.',
       'features.f5.t': 'English and Spanish',
       'features.f5.d': 'Both interfaces ship in the app, with light, dark and system themes and Windows high contrast.',
       'features.f6.t': 'Readable units',
@@ -114,11 +120,11 @@
       'privacy.yes.1': 'Quota windows and usage counters',
       'privacy.yes.2': 'Preferences, theme, language and widget position',
       'privacy.yes.3': 'Session identifiers, pseudonymized locally with HMAC',
-      'privacy.note': 'No account, no backend, no update ping. Raw provider payloads are discarded once the allowlisted fields are read.',
+      'privacy.note': 'No account and no backend. The app contacts your providers to read quotas and GitHub to check for new versions, which you can turn off. Raw provider payloads are discarded once the allowlisted fields are read.',
 
       'install.eyebrow': 'GET IT',
       'install.title': 'One installer, then it lives in the tray.',
-      'install.lede': 'Windows 10 22H2 or Windows 11, and Codex or Claude Code signed in locally for live data. Pick the build that matches your CPU — x64 for most machines, ARM64 for Snapdragon and other Arm laptops.',
+      'install.lede': 'Windows 10 22H2 or Windows 11, and Codex, Claude Code, Antigravity or Gemini CLI signed in locally for live data. Pick the build that matches your CPU: x64 for most machines, ARM64 for Snapdragon and other Arm laptops.',
       'download.x64': 'AIVitalsApp-win-x64-Setup.exe',
       'download.arm64': 'AIVitalsApp-win-arm64-Setup.exe',
       'download.notes': 'Release notes',
@@ -154,13 +160,13 @@
       'nav.privacy': 'Privacidad',
       'nav.install': 'Descargar',
       'nav.about': 'Sobre mí',
-      'rail.note': 'Solo lee datos locales de los proveedores.',
+      'rail.note': 'Usa las sesiones que ya tienes en tu equipo.',
       'topbar.version': 'última',
       'topbar.version.live': '{version}',
 
       'hero.eyebrow': 'BANDEJA DE WINDOWS · LOCAL',
       'hero.title': 'Tus cuotas de IA, siempre a la vista.',
-      'hero.sub': 'AI Vitals lee el uso de Codex y Claude Code desde tu propio equipo y lo muestra en un widget siempre visible, un menú en la bandeja y un panel completo. Sin cuenta, sin servidor y sin telemetría.',
+      'hero.sub': 'Las cuotas de Codex, Claude Code, Antigravity y Gemini en un widget de Windows siempre visible, una ventana en la bandeja y un panel completo. AI Vitals usa las sesiones que ya tienes en tu equipo. Sin cuenta, sin servidor y sin telemetría.',
       'hero.cta.code': 'Código en GitHub',
       'hero.cta.kofi': 'Apoyar en Ko-fi',
       'hero.cta.x64': 'Descargar para Windows · x64',
@@ -169,31 +175,37 @@
       'hero.foot': 'Windows 10 22H2 o Windows 11 · instalador .exe, nada más que configurar.',
       'hero.foot.live': '{version} · Windows 10 22H2 o Windows 11 · instalador .exe, nada más que configurar.',
       'hero.panel.label': 'Lectura de ejemplo: ventanas de cuota de Codex y Claude Code',
-      'hero.panel.stamp': 'CAPTURA · 5 AGO 18:54',
       'hero.panel.available': 'DISPONIBLE',
       'hero.win.week': 'Semana',
       'hero.win.5h': '5 horas',
       'hero.win.resets': 'SE REINICIA EN',
       'hero.a11y.codexWeek': 'Codex, ventana semanal, 71 por ciento consumido',
-      'hero.a11y.claude5h': 'Claude Code, ventana de 5 horas, 4 por ciento consumido',
-      'hero.a11y.claudeWeek': 'Claude Code, ventana semanal, 81 por ciento consumido',
+      'hero.a11y.codex5h': 'Codex, ventana de 5 horas, 38 por ciento consumido',
+      'hero.a11y.claude5h': 'Claude Code, ventana de 5 horas, 24 por ciento consumido',
+      'hero.a11y.claudeWeek': 'Claude Code, ventana semanal, 62 por ciento consumido',
 
       'layouts.eyebrow': 'WIDGET',
-      'layouts.title': 'Tres formatos. Elige el que te quepa en pantalla.',
-      'layouts.lede': 'El widget se mantiene encima, se puede fijar o volver transparente al clic, y vuelve con Ctrl+Mayús+U si se queda en un monitor que ya no está. Cambia de formato aquí para ver cada captura a tamaño real.',
+      'layouts.title': 'Cinco formatos. Elige el que te quepa en pantalla.',
+      'layouts.lede': 'El widget se mantiene encima. Puedes fijarlo, volverlo transparente al clic o dejar que se esconda en el borde hasta que acerques el puntero. Ctrl+Mayús+U lo recupera si se queda en un monitor que ya no está. Cambia de formato aquí para ver cada uno a tamaño real.',
       'layouts.tablist': 'Formato del widget',
       'layouts.tab.rings': 'Anillos',
       'layouts.tab.horizontal': 'Horizontal',
       'layouts.tab.vertical': 'Vertical',
+      'layouts.tab.compacth': 'Compacto horizontal',
+      'layouts.tab.compactv': 'Compacto vertical',
       'layouts.toggle': 'Verlo sobre un escritorio',
-      'layouts.alt.rings': 'Widget de anillos con Codex al 71 por ciento y Claude al 4 y 81 por ciento',
-      'layouts.alt.horizontal': 'Widget de barras horizontales, una barra por ventana de cuota',
-      'layouts.alt.vertical': 'Widget de barras verticales, una columna estrecha de cuotas',
+      'layouts.alt.rings': 'Widget de anillos con Codex, Claude, Antigravity y Gemini',
+      'layouts.alt.horizontal': 'Widget de barras horizontales, con una barra y una cuenta atrás por ventana de cuota',
+      'layouts.alt.vertical': 'Widget de barras verticales, con una columna por proveedor',
+      'layouts.alt.compacth': 'Tira compacta horizontal con Codex y Claude en una fila',
+      'layouts.alt.compactv': 'Tira compacta vertical con medidores pequeños de Codex y Claude',
       'layouts.alt.ctx': 'El widget sobre un editor de código ilustrado, para ver el espacio que ocupa',
-      'layouts.note.rings': 'Anillos: un arco por ventana de cuota, la más larga fuera y la más corta dentro.',
-      'layouts.note.horizontal': 'Barras horizontales: 420 px de ancho fijo, una fila por proveedor y ventana.',
-      'layouts.note.vertical': 'Barras verticales: columna de 420 px para el borde de la pantalla, solo iconos.',
-      'layouts.ctxnote': 'Captura real colocada sobre un escritorio ilustrado, a la misma escala.',
+      'layouts.note.rings': 'Anillos: un arco por ventana de cuota, la más larga fuera y la más corta dentro. Hasta cuatro proveedores.',
+      'layouts.note.horizontal': 'Barras horizontales: una fila por ventana de cuota, con el tiempo que falta para el reinicio.',
+      'layouts.note.vertical': 'Barras verticales: 420 px de alto, con iconos en lugar de nombres.',
+      'layouts.note.compacth': 'Compacto horizontal: una sola fila de 46 px de alto. Se ensancha con cada proveedor que fijas.',
+      'layouts.note.compactv': 'Compacto vertical: hasta 106 px de ancho, pensado para el borde de la pantalla. Escondido, deja una tira de 5 px.',
+      'layouts.ctxnote': 'Widget real con datos de ejemplo sobre un escritorio ilustrado, a la misma escala.',
       'activity.eyebrow': 'SEMÁFORO',
       'activity.title': 'Un segundo widget: qué están haciendo tus agentes ahora mismo.',
       'activity.lede': 'Verde es en espera, amarillo procesando, rojo una herramienta en marcha y gris sin señal. Cada semáforo cronometra lo que lleva su turno. Un semáforo por sesión, para que varios agentes a la vez se sigan leyendo. Se activa por proveedor, vive solo en memoria y nunca ve un prompt ni una ruta.',
@@ -201,10 +213,10 @@
       'activity.tab.single': 'Una sesión',
       'activity.tab.grid': 'Tres',
       'activity.tab.carousel': 'Cinco o más',
-      'activity.alt.single': 'Semáforo con una sola luz roja etiquetada AI Vitals, cronometrando el turno en curso',
+      'activity.alt.single': 'Semáforo con una sola luz roja etiquetada ai-vitals, cronometrando el turno en curso',
       'activity.alt.grid': 'Semáforo con tres luces: dos en la primera fila y una centrada debajo',
       'activity.alt.carousel': 'Semáforo con cuatro luces en dos por dos y puntos de página debajo',
-      'activity.note.single': 'Una sesión: una sola luz estrecha, del ancho del widget de cuotas vertical. El tiempo de debajo es el turno en curso.',
+      'activity.note.single': 'Una sesión: una sola luz, de 108 px de ancho. El tiempo de debajo es el turno en curso.',
       'activity.note.grid': 'Tres sesiones: dos arriba y la impar centrada debajo. El número junto a una luz cuenta las herramientas en paralelo.',
       'activity.note.carousel': 'A partir de cuatro sesiones el widget pagina en vez de crecer: dos por dos, una página cada cinco segundos, y se detiene mientras el puntero está encima.',
 
@@ -216,23 +228,23 @@
       'screens.tab.quick': 'Estado rápido',
       'screens.tab.tray': 'Menú de bandeja',
       'screens.zoom': 'Abrir la captura a tamaño completo',
-      'screens.alt.dashboard': 'Panel de AI Vitals con las tarjetas de cuota de Codex y Claude Code',
+      'screens.alt.dashboard': 'Panel de AI Vitals con las tarjetas de cuota de Codex, Claude Code, Antigravity y Gemini',
       'screens.alt.quick': 'Ventana de estado rápido con las ventanas de cuota activas',
       'screens.alt.tray': 'Menú de bandeja con una pestaña por widget, mostrando acciones del widget de cuotas, formato y apariencia',
-      'screens.cap.dashboard': 'Resumen, historial con filtros por proveedor y fecha, conexiones, vista previa del widget, privacidad y apariencia, con el tema oscuro de la aplicación.',
+      'screens.cap.dashboard': 'Resumen, historial por cuota de cinco horas, diaria o semanal, conexiones, vista previa del widget, privacidad y apariencia. Con el tema oscuro y datos de ejemplo.',
       'screens.cap.quick': 'Clic izquierdo: cuotas en vivo y accesos del widget, sin abrir el panel.',
-      'screens.cap.tray': 'Clic derecho: una pestaña por widget. Mostrar u ocultar, fijar, clic pasante, recuperar, mover de pantalla, formato y tema. La pestaña del semáforo aparece al activar una integración.',
+      'screens.cap.tray': 'Clic derecho: una pestaña por widget. Mostrar u ocultar, fijar, esconder en el borde, clic pasante, recuperar, mover de pantalla, formato y tema. La pestaña del semáforo aparece al activar una integración.',
 
       'features.eyebrow': 'QUÉ HACE',
       'features.title': 'Hecho como un instrumento, no como un producto de dashboards.',
       'features.f1.t': 'Datos reales del proveedor',
-      'features.f1.d': 'Codex a través de su app server local y Claude Code a través de su endpoint local de uso OAuth. Solo lo que cada proveedor publica.',
+      'features.f1.d': 'Codex a través de su app server, Antigravity con su CLI agy, y Claude Code y Gemini con sus propios endpoints de uso. Muestra solo lo que cada proveedor publica.',
       'features.f2.t': 'Frescura honesta',
       'features.f2.d': 'Las lecturas activas, retrasadas, obsoletas y caducadas se etiquetan como tales. Un valor ausente aparece como pendiente, nunca como 0%.',
       'features.f3.t': 'Historial y exportación',
-      'features.f3.d': 'Historial local en SQLite con filtros por proveedor y fecha. Exporta a CSV o JSON justo lo que estás viendo.',
+      'features.f3.d': 'Historial local en SQLite con filtros por proveedor, fecha y periodo de cuota. Exporta a CSV o JSON justo lo que estás viendo.',
       'features.f4.t': 'No molesta',
-      'features.f4.d': 'Fija el widget, hazlo pasante al clic, colócalo en cualquier monitor o recupéralo con Ctrl+Mayús+U.',
+      'features.f4.d': 'Fija el widget, hazlo pasante al clic, escóndelo en un borde, colócalo en cualquier monitor o recupéralo con Ctrl+Mayús+U.',
       'features.f5.t': 'Español e inglés',
       'features.f5.d': 'Las dos interfaces vienen incluidas, con temas claro, oscuro y del sistema, y alto contraste de Windows.',
       'features.f6.t': 'Unidades legibles',
@@ -251,11 +263,11 @@
       'privacy.yes.1': 'Ventanas de cuota y contadores de uso',
       'privacy.yes.2': 'Preferencias, tema, idioma y posición del widget',
       'privacy.yes.3': 'Identificadores de sesión, seudonimizados en local con HMAC',
-      'privacy.note': 'Sin cuenta, sin servidor y sin comprobación de actualizaciones. Las respuestas del proveedor se descartan en cuanto se leen los campos permitidos.',
+      'privacy.note': 'Sin cuenta y sin servidor. La aplicación contacta con tus proveedores para leer las cuotas y con GitHub para buscar versiones nuevas, algo que puedes desactivar. Las respuestas del proveedor se descartan en cuanto se leen los campos permitidos.',
 
       'install.eyebrow': 'DESCARGAR',
       'install.title': 'Un instalador y ya vive en la bandeja.',
-      'install.lede': 'Windows 10 22H2 o Windows 11, y Codex o Claude Code con sesión iniciada en local para ver datos en vivo. Elige la versión de tu procesador: x64 para la mayoría de equipos y ARM64 para portátiles Snapdragon y otros Arm.',
+      'install.lede': 'Windows 10 22H2 o Windows 11, y Codex, Claude Code, Antigravity o Gemini CLI con sesión iniciada en local para ver datos en vivo. Elige la versión de tu procesador: x64 para la mayoría de equipos y ARM64 para portátiles Snapdragon y otros Arm.',
       'download.x64': 'AIVitalsApp-win-x64-Setup.exe',
       'download.arm64': 'AIVitalsApp-win-arm64-Setup.exe',
       'download.notes': 'Notas de la versión',
@@ -347,12 +359,12 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ── hero panel ─────────────────────────────────────────────────────
-     Percentages are frozen sample values from the capture of 5 Aug. The
-     countdowns are not: each window has a real reset schedule, so the
-     panel counts down to its next reset. Nothing here is dressed up as
-     something it isn't. */
+     Percentages are the sample values shown in the captures. The
+     countdowns run against invented reset schedules of the same length
+     as the real windows. */
   var HOUR = 3600000;
   var WINDOWS = {
+    'codex-5h':    { reset: new Date(2025, 7, 5, 21, 35, 0), span: 5 * HOUR },
     'codex-week':  { reset: new Date(2025, 7, 9, 18, 54, 0), span: 7 * 24 * HOUR },
     'claude-5h':   { reset: new Date(2025, 7, 5, 23, 19, 0), span: 5 * HOUR },
     'claude-week': { reset: new Date(2025, 7, 6, 11, 59, 0), span: 7 * 24 * HOUR }
@@ -429,9 +441,11 @@
 
   /* ── widget layout switcher ─────────────────────────────────────── */
   var LAYOUTS = {
-    rings: { shot: 'panel-rings', ctx: 'assets/img/widget-rings-cartoon.png', dims: '274 × 178 px' },
-    horizontal: { shot: 'panel-horizontal', ctx: 'assets/img/widget-horizontal-cartoon.png', dims: '420 × 117 px' },
-    vertical: { shot: 'panel-vertical', ctx: 'assets/img/widget-vertical-cartoon.png', dims: '144 × 420 px' }
+    rings: { shot: 'panel-rings', ctx: 'assets/img/widget-rings-cartoon.png', dims: '274 × 294 px' },
+    horizontal: { shot: 'panel-horizontal', ctx: 'assets/img/widget-horizontal-cartoon.png', dims: '584 × 210 px' },
+    vertical: { shot: 'panel-vertical', ctx: 'assets/img/widget-vertical-cartoon.png', dims: '370 × 420 px' },
+    compacth: { shot: 'panel-compacth', ctx: 'assets/img/widget-compact-horizontal-cartoon.png', dims: '523 × 46 px' },
+    compactv: { shot: 'panel-compactv', ctx: 'assets/img/widget-compact-vertical-cartoon.png', dims: '106 × 236 px' }
   };
 
   var current = 'rings';
@@ -547,7 +561,7 @@
     tab.addEventListener('click', function () { selectScreen(tab.getAttribute('data-screen'), false); });
   });
 
-  /* arrow-key navigation for both tablists */
+  /* arrow-key navigation for every tablist */
   $$('[role="tablist"]').forEach(function (list) {
     list.addEventListener('keydown', function (event) {
       if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft' && event.key !== 'Home' && event.key !== 'End') { return; }
@@ -562,6 +576,7 @@
       if (event.key === 'End') { next = tabs.length - 1; }
       var target = tabs[next];
       if (target.hasAttribute('data-layout')) { selectLayout(target.getAttribute('data-layout'), true); }
+      else if (target.hasAttribute('data-activity')) { selectActivity(target.getAttribute('data-activity'), true); }
       else { selectScreen(target.getAttribute('data-screen'), true); }
     });
   });
