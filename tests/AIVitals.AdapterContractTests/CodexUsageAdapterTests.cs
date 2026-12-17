@@ -119,6 +119,72 @@ public sealed class CodexUsageAdapterTests
         await cancellation.CancelAsync();
     }
 
+    [Fact]
+    public async Task Auth_change_wakes_a_long_wait_after_earlier_waits_timed_out()
+    {
+        var root = Path.Combine(Path.GetTempPath(), $"ai-vitals-codex-authwake-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            const string auth = """{"auth_mode":"chatgpt","tokens":{"access_token":"token-1","account_id":"acct-123"}}""";
+            var authPath = Path.Combine(root, "auth.json");
+            await File.WriteAllTextAsync(authPath, auth);
+            var handler = new RateLimitedAfterHandler(successes: 25);
+            var backend = new CodexBackendUsageClient(new HttpClient(handler), () => authPath);
+            var adapter = new CodexUsageAdapter(
+                new ThrowingClientFactory(() => new FileNotFoundException("codex missing")),
+                TimeSpan.FromMilliseconds(10),
+                backendClient: backend);
+            using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            var watching = Task.Run(async () =>
+            {
+                try
+                {
+                    await foreach (var _ in adapter.WatchAsync(cancellation.Token)) { }
+                }
+                catch (OperationCanceledException)
+                {
+                }
+            });
+
+            await handler.RateLimited.Task.WaitAsync(cancellation.Token);
+            await Task.Delay(250, cancellation.Token);
+            await File.WriteAllTextAsync(authPath, auth.Replace("token-1", "token-2"), cancellation.Token);
+
+            await handler.AskedAgain.Task.WaitAsync(TimeSpan.FromSeconds(10), cancellation.Token);
+            await cancellation.CancelAsync();
+            await watching;
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>Answers normally, then asks for an hour of silence, then reports whether anyone called again.</summary>
+    private sealed class RateLimitedAfterHandler(int successes) : HttpMessageHandler
+    {
+        private int _requests;
+        public TaskCompletionSource RateLimited { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource AskedAgain { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var number = Interlocked.Increment(ref _requests);
+            if (number <= successes)
+                return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+                {
+                    Content = new StringContent("{}", System.Text.Encoding.UTF8, "application/json")
+                });
+
+            var response = new HttpResponseMessage(System.Net.HttpStatusCode.TooManyRequests);
+            response.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromHours(1));
+            if (number == successes + 1) RateLimited.TrySetResult();
+            else AskedAgain.TrySetResult();
+            return Task.FromResult(response);
+        }
+    }
+
     private sealed class ThrowingClientFactory(Func<Exception> exceptionFactory) : ICodexAppServerClientFactory
     {
         public int CreateCount { get; private set; }

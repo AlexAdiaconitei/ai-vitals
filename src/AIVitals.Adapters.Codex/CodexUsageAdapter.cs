@@ -221,7 +221,10 @@ public sealed class CodexUsageAdapter : IUsageAdapter
         var nextDelay = await RefreshAsync(client, output, cancellationToken).ConfigureAwait(false);
         await using var notifications = client.ReadNotificationsAsync(cancellationToken).GetAsyncEnumerator(cancellationToken);
         var notificationTask = notifications.MoveNextAsync().AsTask();
-        var authChangeTask = authChanged.WaitAsync(cancellationToken);
+        // A waiter left behind when this session ends would swallow the next auth change.
+        using var authWaitCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        using var releaseAuthWaiter = new CancelOnDispose(authWaitCancellation);
+        var authChangeTask = authChanged.WaitAsync(authWaitCancellation.Token);
 
         while (!cancellationToken.IsCancellationRequested)
         {
@@ -239,7 +242,7 @@ public sealed class CodexUsageAdapter : IUsageAdapter
                 _rpcAuthStrikes = 0;
                 _backendClient?.ResetAuthStrikes();
                 _failureStreak = 0;
-                authChangeTask = authChanged.WaitAsync(cancellationToken);
+                authChangeTask = authChanged.WaitAsync(authWaitCancellation.Token);
                 nextDelay = await RefreshAsync(client, output, cancellationToken).ConfigureAwait(false);
                 continue;
             }
@@ -422,7 +425,8 @@ public sealed class CodexUsageAdapter : IUsageAdapter
     {
         using var delayCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var delayTask = Task.Delay(delay, _timeProvider, delayCancellation.Token);
-        var authTask = authChanged.WaitAsync(cancellationToken);
+        using var authCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var authTask = authChanged.WaitAsync(authCancellation.Token);
         var completed = await Task.WhenAny(delayTask, authTask).ConfigureAwait(false);
         if (completed == authTask)
         {
@@ -436,7 +440,14 @@ public sealed class CodexUsageAdapter : IUsageAdapter
             return;
         }
 
+        // An abandoned waiter stays queued and would swallow the next auth change.
+        await authCancellation.CancelAsync().ConfigureAwait(false);
         await delayTask.ConfigureAwait(false);
+    }
+
+    private sealed class CancelOnDispose(CancellationTokenSource source) : IDisposable
+    {
+        public void Dispose() => source.Cancel();
     }
 
     private FileSystemWatcher? TryWatchAuthFile(SemaphoreSlim authChanged)
