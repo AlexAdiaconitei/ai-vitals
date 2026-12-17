@@ -1,5 +1,4 @@
 using System.Runtime.ExceptionServices;
-using System.Windows;
 using AIVitals.Adapters.Abstractions;
 using AIVitals.App;
 using AIVitals.Domain;
@@ -44,10 +43,10 @@ public sealed class WidgetLayoutTests
         Assert.False(connection.UsesPairedBands);
         Assert.Equal(1, connection.BandGridColumns);
         Assert.Equal(2, connection.VerticalGridColumns);
+        Assert.Equal("3%", connection.Bands[0].UsageText);
         Assert.Equal("2h 35m", connection.Bands[0].CountdownText);
-        Assert.Equal(Visibility.Visible, connection.Bands[0].CountdownVisibility);
+        Assert.Equal("97%", connection.Bands[1].UsageText);
         Assert.Equal("3d 13h", connection.Bands[1].CountdownText);
-        Assert.Equal(Visibility.Visible, connection.Bands[1].CountdownVisibility);
     });
 
     private static UsageObservation Quota(

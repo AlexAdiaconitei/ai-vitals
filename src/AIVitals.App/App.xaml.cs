@@ -231,7 +231,6 @@ public partial class App : System.Windows.Application
                 _monitor,
                 widgetPreferences,
                 SaveWidgetPreferencesAsync,
-                ShowQuickViewNearCursor,
                 ShowDashboard);
             _widgetWindow.ApplyPreferences(widgetPreferences);
             _activityWidgetWindow = new ActivityWidgetWindow(
@@ -538,9 +537,6 @@ public partial class App : System.Windows.Application
     {
         if (_trayIcon is not null) _quickPopup?.ShowAtAnchor(_trayIcon.GetAnchorBounds());
     }
-
-    private void ShowQuickViewNearCursor() => _quickPopup?.ShowAtAnchor(
-        new System.Drawing.Rectangle(System.Windows.Forms.Cursor.Position, System.Drawing.Size.Empty));
 
     private async Task ToggleWidgetAsync()
     {

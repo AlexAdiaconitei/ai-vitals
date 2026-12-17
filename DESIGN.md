@@ -200,7 +200,7 @@ The sidebar uses a neutral border and one selected surface. Do not add different
 - Keep the header compact with the app icon and an interaction-state glyph.
 - Free, locked, auto-hide, and click-through states never consume space as visible text; expose them as accessible glyphs with tooltips.
 - Edge auto-hide docks a floating widget (quota or traffic light) to the nearest horizontal edge of its current monitor work area and clips the sliding surface inside the window bounds so it never leaks onto an adjacent monitor. While collapsed, 10 px of the glass frame plus a 3 px teal (`SignalBrush`) peek handle remain visible and hover-interactive (`5 px` with a `2 × 14 px` handle for the thin compact vertical strip), the drop shadow opacity drops to zero so invisible halo pixels never intercept desktop clicks, hovering slides the widget out over 190 ms with cubic ease-out, and leaving the full window footprint collapses it after a 650 ms close delay so resting the pointer on the margin peek spot never flickers. When Windows disables client-area animations or high contrast is active, the slide snaps immediately with zero motion. Edge auto-hide and click-through are mutually exclusive because `WS_EX_TRANSPARENT` prevents hover detection on the peek strip. `Ctrl+Shift+U` recovery disables both and returns the widget to the active monitor.
-- A click opens the quick panel when locked; a double-click opens the dashboard.
+- Single-clicking a widget drags it when unlocked and does nothing when locked; it never opens a popup or context menu. Double-clicking opens the dashboard.
 - Use short quota labels: `5H`, `W`, `W·S`, `W·O`, or compact `D`/`M`/duration labels for future windows.
 - Do not show long labels such as “immediate” or “total” inside the widget.
 
@@ -241,9 +241,9 @@ The sidebar uses a neutral border and one selected surface. Do not add different
 
 ### Horizontal bars
 
-- Width: 460 px (548 px when any pinned provider renders paired columns).
+- Width: 476 px (584 px when any pinned provider renders paired columns).
 - Dynamic height: `58 + bandRows × 17 + connections × 4`.
-- Each band occupies 17 px with a 7 px track, displaying short label, bar, percentage, and live reset countdown when published.
+- Fixed 106 px provider-name column followed by fixed-width band columns (`38 px` short label, `*` bar track, `38 px` rounded percentage, `52 px` live reset countdown) so bars and numbers stay strictly aligned across all rows and providers.
 - When a single provider exposes a multiple of four quota windows, its bands arrange into two columns (`2 × N/2`) instead of four stacked rows.
 - Keep bars close together; do not create a full card for every limit.
 
@@ -264,9 +264,9 @@ The sidebar uses a neutral border and one selected surface. Do not add different
 
 ### Compact vertical strip
 
-- Thin vertical ribbon (`56–86 px` window width, 12 px corner radius, 5 px edge auto-hide peek notch, right-edge anchored across mode switches unless parked on the left, no hover tooltips).
+- Thin vertical ribbon (`70–106 px` window width, 12 px corner radius, 5 px edge auto-hide peek notch, right-edge anchored across mode switches unless parked on the left, no hover tooltips).
 - Compact centered header with 13 px rings icon and 10 px state glyph.
-- Each provider centers a 14 px SVG above a 6 × 32 px vertical progress bar for its tightest active window, followed by centered monospace percentage and compact countdown lines.
+- Each provider centers its 14 px SVG above optional pool headers (`Gemini`, `Claude/GPT`) and up to two side-by-side mini vertical gauges (`6 × 24 px` vertical bar, window label such as `5H` or `W`, rounded percentage, and reset countdown).
 
 ## 9. Tray menu and quick popup
 
@@ -281,7 +281,7 @@ Right-click does not use the native `ContextMenuStrip`. It opens a 344 px wide W
 - Separate Settings and Exit in the footer.
 - Clicking outside or pressing `Esc` closes the popover.
 
-Left-click opens the quick-status popup immediately, without waiting for the double-click timeout. Double-click opens the dashboard. Tray surfaces are anchored to the notification icon's Shell bounds, captured at activation as a fallback, and constrained to that monitor's work area in screen pixels. Opening quick status from the widget keeps its anchor near the pointer. The popup can control the widget without forcing the dashboard to open.
+Left-click opens the quick-status popup immediately, without waiting for the double-click timeout. Double-click opens the dashboard. Tray surfaces are anchored to the notification icon's Shell bounds, captured at activation as a fallback, and constrained to that monitor's work area in screen pixels. The popup can control the widget without forcing the dashboard to open.
 
 ## 10. Dashboard
 

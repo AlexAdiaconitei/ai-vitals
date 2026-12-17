@@ -18,7 +18,6 @@ public partial class WidgetWindow : Window
     private readonly WidgetViewModel _viewModel;
     private readonly WidgetEdgeAutoHideController _edgeAutoHide;
     private readonly Func<WidgetPreferences, Task> _savePreferences;
-    private readonly Action _showQuickView;
     private readonly Action _showDashboard;
     private WidgetPreferences _preferences;
     private WidgetVisualMode _appliedMode;
@@ -29,13 +28,11 @@ public partial class WidgetWindow : Window
         UsageMonitorService monitor,
         WidgetPreferences preferences,
         Func<WidgetPreferences, Task> savePreferences,
-        Action showQuickView,
         Action showDashboard)
     {
         _preferences = WidgetPreferenceRules.Normalize(preferences);
         _appliedMode = _preferences.Mode;
         _savePreferences = savePreferences;
-        _showQuickView = showQuickView;
         _showDashboard = showDashboard;
         _viewModel = new WidgetViewModel(monitor, _preferences);
         InitializeComponent();
@@ -132,24 +129,16 @@ public partial class WidgetWindow : Window
             _showDashboard();
             return;
         }
-        if (_preferences.IsLocked)
-        {
-            _showQuickView();
-            return;
-        }
+        if (_preferences.IsLocked) return;
 
         try
         {
-            var originalLeft = Left;
-            var originalTop = Top;
             _edgeAutoHide.BeginDrag();
             DragMove();
             var dock = SnapToVisibleWorkArea();
             _edgeAutoHide.EndDrag(dock);
             _preferences = _preferences with { Left = Left, Top = Top };
             await _savePreferences(_preferences);
-            if (Math.Abs(Left - originalLeft) < 2 && Math.Abs(Top - originalTop) < 2)
-                _showQuickView();
         }
         catch (InvalidOperationException)
         {

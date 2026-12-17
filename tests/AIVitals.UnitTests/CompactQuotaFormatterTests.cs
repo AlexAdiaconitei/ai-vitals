@@ -8,23 +8,24 @@ public sealed class CompactQuotaFormatterTests
     private static readonly DateTimeOffset Now = new(2026, 12, 16, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
-    public void Formats_standard_provider_with_short_bar_on_tightest_window_and_countdowns()
+    public void Formats_standard_provider_with_per_window_vertical_gauges_and_rounded_percentages()
     {
         var snapshots = QuotaBandProjection.Project(
         [
-            Quota("claude-code", "claude-code:oauth:rate-limit:five-hour", 3m, TimeSpan.FromHours(5), Now.AddHours(2).AddMinutes(35)),
-            Quota("claude-code", "claude-code:oauth:rate-limit:seven-day", 97m, TimeSpan.FromDays(7), Now.AddHours(11).AddMinutes(45))
+            Quota("claude-code", "claude-code:oauth:rate-limit:five-hour", 3.4m, TimeSpan.FromHours(5), Now.AddHours(2).AddMinutes(35)),
+            Quota("claude-code", "claude-code:oauth:rate-limit:seven-day", 96.6m, TimeSpan.FromDays(7), Now.AddHours(11).AddMinutes(45))
         ], Now);
 
         var summary = CompactQuotaFormatter.Format("claude-code", snapshots, Now, "es");
 
-        Assert.Equal(97, summary.PrimaryUsageValue);
+        Assert.Equal(96.6, summary.PrimaryUsageValue);
         Assert.False(summary.IsStale);
         Assert.Equal("3% 2h 35m · 97% 11h 45m", summary.HorizontalText);
-        Assert.Equal(["3%", "2h35m", "97%", "11h45m"], summary.VerticalLines.Select(line => line.Text).ToArray());
-        Assert.Equal(
-            [CompactLineKind.Value, CompactLineKind.Detail, CompactLineKind.Value, CompactLineKind.Detail],
-            summary.VerticalLines.Select(line => line.Kind).ToArray());
+        var group = Assert.Single(summary.VerticalGroups);
+        Assert.Null(group.Header);
+        Assert.Equal(["5H", "W"], group.Gauges.Select(gauge => gauge.Label).ToArray());
+        Assert.Equal(["3%", "97%"], group.Gauges.Select(gauge => gauge.UsageText).ToArray());
+        Assert.Equal(["2h 35m", "11h 45m"], group.Gauges.Select(gauge => gauge.DetailText).ToArray());
     }
 
     [Fact]
@@ -38,29 +39,29 @@ public sealed class CompactQuotaFormatterTests
     }
 
     [Fact]
-    public void Formats_antigravity_dual_pools_with_localized_period_fallbacks()
+    public void Formats_antigravity_dual_pools_with_labeled_vertical_groups_and_gauges()
     {
         var snapshots = QuotaBandProjection.Project(
         [
-            QuotaWithoutReset("antigravity", "antigravity:cli:rate-limit:five-hour", 67m),
-            QuotaWithoutReset("antigravity", "antigravity:cli:rate-limit:seven-day", 17m),
-            QuotaWithoutReset("antigravity", "antigravity:cli:rate-limit:five-hour-3p", 0m),
-            QuotaWithoutReset("antigravity", "antigravity:cli:rate-limit:seven-day-3p", 0m)
+            QuotaWithoutReset("antigravity", "antigravity:cli:rate-limit:five-hour", 38.2m),
+            QuotaWithoutReset("antigravity", "antigravity:cli:rate-limit:seven-day", 32.1m),
+            QuotaWithoutReset("antigravity", "antigravity:cli:rate-limit:five-hour-3p", 99m),
+            QuotaWithoutReset("antigravity", "antigravity:cli:rate-limit:seven-day-3p", 100m)
         ], Now);
 
         var spanish = CompactQuotaFormatter.Format("antigravity", snapshots, Now, "es");
         var english = CompactQuotaFormatter.Format("antigravity", snapshots, Now, "en");
 
-        Assert.Equal(67, spanish.PrimaryUsageValue);
-        Assert.Equal("Gemini 67% 5h · 17% sem | Claude/GPT 0% 5h · 0% sem", spanish.HorizontalText);
-        Assert.Equal("Gemini 67% 5h · 17% wk | Claude/GPT 0% 5h · 0% wk", english.HorizontalText);
-        Assert.Equal(
-            ["Gemini", "67%", "5h", "17%", "sem", "C/GPT", "0%", "5h", "0%", "sem"],
-            spanish.VerticalLines.Select(line => line.Text).ToArray());
-        Assert.Equal(CompactLineKind.Label, spanish.VerticalLines[0].Kind);
-        Assert.Equal(CompactLineKind.Value, spanish.VerticalLines[1].Kind);
-        Assert.Equal(CompactLineKind.Detail, spanish.VerticalLines[2].Kind);
-        Assert.Equal(CompactLineKind.Label, spanish.VerticalLines[5].Kind);
+        Assert.Equal(100, spanish.PrimaryUsageValue);
+        Assert.Equal("Gemini 38% 5h · 32% sem | Claude/GPT 99% 5h · 100% sem", spanish.HorizontalText);
+        Assert.Equal("Gemini 38% 5h · 32% wk | Claude/GPT 99% 5h · 100% wk", english.HorizontalText);
+        Assert.Equal(2, spanish.VerticalGroups.Count);
+        Assert.Equal("Gemini", spanish.VerticalGroups[0].Header);
+        Assert.Equal(["5H", "W"], spanish.VerticalGroups[0].Gauges.Select(gauge => gauge.Label).ToArray());
+        Assert.Equal(["38%", "32%"], spanish.VerticalGroups[0].Gauges.Select(gauge => gauge.UsageText).ToArray());
+        Assert.Equal("Claude/GPT", spanish.VerticalGroups[1].Header);
+        Assert.Equal(["5H", "W"], spanish.VerticalGroups[1].Gauges.Select(gauge => gauge.Label).ToArray());
+        Assert.Equal(["99%", "100%"], spanish.VerticalGroups[1].Gauges.Select(gauge => gauge.UsageText).ToArray());
     }
 
     [Fact]
@@ -76,7 +77,10 @@ public sealed class CompactQuotaFormatterTests
 
         Assert.Equal(12, summary.PrimaryUsageValue);
         Assert.Equal("2.5 Flash 4% 21h · 2.5 Pro 12% 18h", summary.HorizontalText);
-        Assert.Equal(["2.5Fl", "4%", "21h", "2.5Pro", "12%", "18h"], summary.VerticalLines.Select(line => line.Text).ToArray());
+        var group = Assert.Single(summary.VerticalGroups);
+        Assert.Equal(["2.5 Fl", "2.5 Pro"], group.Gauges.Select(gauge => gauge.Label).ToArray());
+        Assert.Equal(["4%", "12%"], group.Gauges.Select(gauge => gauge.UsageText).ToArray());
+        Assert.Equal(["21h", "18h"], group.Gauges.Select(gauge => gauge.DetailText).ToArray());
     }
 
     [Fact]
@@ -99,6 +103,7 @@ public sealed class CompactQuotaFormatterTests
 
         Assert.Equal(82, summary.PrimaryUsageValue);
         Assert.True(summary.IsStale);
+        Assert.True(summary.VerticalGroups[0].Gauges[0].IsStale);
     }
 
     [Fact]
@@ -109,8 +114,8 @@ public sealed class CompactQuotaFormatterTests
         Assert.Equal(0, summary.PrimaryUsageValue);
         Assert.False(summary.IsStale);
         Assert.Equal("—", summary.HorizontalText);
-        Assert.Single(summary.VerticalLines);
-        Assert.Equal("—", summary.VerticalLines[0].Text);
+        var gauge = Assert.Single(Assert.Single(summary.VerticalGroups).Gauges);
+        Assert.Equal("—", gauge.UsageText);
     }
 
     [Fact]

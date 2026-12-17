@@ -16,12 +16,6 @@ internal static class WidgetGeometry
         FontWeights.SemiBold,
         FontStretches.Normal);
 
-    private static readonly Typeface MonoRegular = new(
-        new MediaFontFamily("Cascadia Mono, Consolas"),
-        FontStyles.Normal,
-        FontWeights.Normal,
-        FontStretches.Normal);
-
     private static readonly Typeface UiRegular = new(
         new MediaFontFamily("Segoe UI Variable Text, Segoe UI"),
         FontStyles.Normal,
@@ -36,7 +30,7 @@ internal static class WidgetGeometry
             WidgetVisualMode.Rings when count <= 1 => (146, 178),
             WidgetVisualMode.Rings when count <= 2 => (274, 178),
             WidgetVisualMode.Rings => (274, 294),
-            WidgetVisualMode.HorizontalBars => (viewModel.HasPairedBands ? 548 : 460, 58 + viewModel.TotalBandRowCount * 17 + count * 4),
+            WidgetVisualMode.HorizontalBars => (viewModel.HasPairedBands ? 584 : 476, 58 + viewModel.TotalBandRowCount * 17 + count * 4),
             WidgetVisualMode.VerticalBars => (Math.Max(104, 34 + viewModel.VerticalContentWidth), 420),
             WidgetVisualMode.CompactHorizontal => CalculateCompactHorizontal(viewModel),
             WidgetVisualMode.CompactVertical => CalculateCompactVertical(viewModel),
@@ -55,31 +49,17 @@ internal static class WidgetGeometry
 
     private static (double Width, double Height) CalculateCompactVertical(WidgetViewModel viewModel)
     {
-        var lines = viewModel.Connections.SelectMany(connection => connection.CompactVerticalLines).ToArray();
-        var maxLineWidth = lines
-            .Select(line => MeasureText(line.Text, line.Kind == CompactLineKind.Detail ? MonoRegular : MonoSemiBold, LineFontSize(line.Kind)))
-            .DefaultIfEmpty(0)
+        var maxColumns = viewModel.Connections
+            .SelectMany(connection => connection.CompactVerticalGroups)
+            .Select(group => group.Columns)
+            .DefaultIfEmpty(1)
             .Max();
-        var contentWidth = Math.Max(32, Math.Ceiling(maxLineWidth));
-        var width = Math.Clamp(contentWidth + 26, 56, 86);
+        var width = maxColumns >= 2 ? 106 : 70;
         var height = 51 + Math.Max(0, viewModel.Connections.Count - 1) + viewModel.Connections.Sum(connection =>
-            67 + connection.CompactVerticalLines.Sum(line => LineHeight(line.Kind)));
+            29 + connection.CompactVerticalGroups.Sum(group =>
+                (group.HeaderVisibility == Visibility.Visible ? 18 : 0) + group.RowCount * 63));
         return (width, height);
     }
-
-    internal static double LineFontSize(CompactLineKind kind) => kind switch
-    {
-        CompactLineKind.Label => 7.5,
-        CompactLineKind.Detail => 8,
-        _ => 9.5
-    };
-
-    internal static double LineHeight(CompactLineKind kind) => kind switch
-    {
-        CompactLineKind.Value => 13,
-        CompactLineKind.Label => 12,
-        _ => 11
-    };
 
     private static double MeasureText(string text, Typeface typeface, double fontSize)
     {

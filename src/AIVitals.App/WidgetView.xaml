@@ -81,7 +81,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Grid Margin="0,2" ToolTip="{Binding DetailText}" AutomationProperties.Name="{Binding AccessibleName}">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="92" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="106" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <local:SvgLogo Width="15" Height="15" Source="{Binding LogoSource}" Tint="{Binding LogoBrush}" />
                                         <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{Binding DisplayName}" FontSize="10" FontWeight="SemiBold" />
@@ -91,11 +91,11 @@
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <Grid Height="17" Margin="0,0,8,0">
-                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="34" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="38" /><ColumnDefinition Width="*" /><ColumnDefinition Width="38" /><ColumnDefinition Width="52" /></Grid.ColumnDefinitions>
                                                     <TextBlock VerticalAlignment="Center" Text="{Binding ShortLabel}" FontFamily="Cascadia Mono, Consolas" FontSize="9" Foreground="{Binding SignalBrush}" />
                                                     <local:UsageMeter Grid.Column="1" Height="7" VerticalAlignment="Center" Value="{Binding UsageValue}" SignalBrush="{Binding SignalBrush}" TrackBrush="{DynamicResource LineBrush}" />
                                                     <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding UsageText}" FontFamily="Cascadia Mono, Consolas" FontSize="10" FontWeight="Bold" />
-                                                    <TextBlock Grid.Column="3" Margin="6,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding CountdownText}" Visibility="{Binding CountdownVisibility}" FontFamily="Cascadia Mono, Consolas" FontSize="9" Foreground="{DynamicResource MutedTextBrush}" />
+                                                    <TextBlock Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding CountdownText}" FontFamily="Cascadia Mono, Consolas" FontSize="9" Foreground="{DynamicResource MutedTextBrush}" />
                                                 </Grid>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
@@ -189,41 +189,50 @@
                                 <Border Padding="0,6,0,5" BorderBrush="{DynamicResource LineBrush}" BorderThickness="{Binding CompactDividerThickness}"
                                         AutomationProperties.Name="{Binding AccessibleName}">
                                     <StackPanel HorizontalAlignment="Center">
-                                        <local:SvgLogo Width="14" Height="14" Margin="0,0,0,5" HorizontalAlignment="Center"
+                                        <local:SvgLogo Width="14" Height="14" Margin="0,0,0,4" HorizontalAlignment="Center"
                                                        Source="{Binding LogoSource}" Tint="{Binding LogoBrush}" />
-                                        <local:UsageMeter Width="6" Height="32" Margin="0,0,0,5" HorizontalAlignment="Center"
-                                                          Orientation="Vertical"
-                                                          Value="{Binding CompactUsageValue}"
-                                                          SignalBrush="{Binding CompactBarBrush}"
-                                                          TrackBrush="{DynamicResource LineBrush}" />
-                                        <ItemsControl ItemsSource="{Binding CompactVerticalLines}" HorizontalAlignment="Center">
+                                        <ItemsControl ItemsSource="{Binding CompactVerticalGroups}" HorizontalAlignment="Center">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <TextBlock HorizontalAlignment="Center" TextAlignment="Center"
-                                                               Text="{Binding Text}" FontFamily="Cascadia Mono, Consolas">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="Height" Value="13" />
-                                                                <Setter Property="FontSize" Value="9.5" />
-                                                                <Setter Property="FontWeight" Value="SemiBold" />
-                                                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding Kind}" Value="Label">
-                                                                        <Setter Property="Height" Value="12" />
-                                                                        <Setter Property="FontSize" Value="7.5" />
-                                                                        <Setter Property="FontWeight" Value="SemiBold" />
-                                                                        <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
-                                                                    </DataTrigger>
-                                                                    <DataTrigger Binding="{Binding Kind}" Value="Detail">
-                                                                        <Setter Property="Height" Value="11" />
-                                                                        <Setter Property="FontSize" Value="8" />
-                                                                        <Setter Property="FontWeight" Value="Normal" />
-                                                                        <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
+                                                    <StackPanel HorizontalAlignment="Center">
+                                                        <TextBlock Height="14" Margin="0,2,0,2" HorizontalAlignment="Center"
+                                                                   Text="{Binding Header}" Visibility="{Binding HeaderVisibility}"
+                                                                   FontSize="8.5" FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource MutedTextBrush}" />
+                                                        <ItemsControl ItemsSource="{Binding Gauges}" HorizontalAlignment="Center">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <UniformGrid Columns="{Binding DataContext.Columns, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <Grid Width="38" Margin="1,1">
+                                                                        <Grid.RowDefinitions>
+                                                                            <RowDefinition Height="26" />
+                                                                            <RowDefinition Height="11" />
+                                                                            <RowDefinition Height="13" />
+                                                                            <RowDefinition Height="11" />
+                                                                        </Grid.RowDefinitions>
+                                                                        <local:UsageMeter Width="6" Height="24" Margin="0,0,0,2"
+                                                                                          HorizontalAlignment="Center" Orientation="Vertical"
+                                                                                          Value="{Binding UsageValue}"
+                                                                                          SignalBrush="{Binding SignalBrush}"
+                                                                                          TrackBrush="{DynamicResource LineBrush}" />
+                                                                        <TextBlock Grid.Row="1" HorizontalAlignment="Center"
+                                                                                   Text="{Binding Label}" FontFamily="Cascadia Mono, Consolas"
+                                                                                   FontSize="8" Foreground="{Binding SignalBrush}" />
+                                                                        <TextBlock Grid.Row="2" HorizontalAlignment="Center"
+                                                                                   Text="{Binding UsageText}" FontFamily="Cascadia Mono, Consolas"
+                                                                                   FontSize="9.5" FontWeight="Bold" />
+                                                                        <TextBlock Grid.Row="3" HorizontalAlignment="Center"
+                                                                                   Text="{Binding DetailText}" FontFamily="Cascadia Mono, Consolas"
+                                                                                   FontSize="7.5" Foreground="{DynamicResource MutedTextBrush}" />
+                                                                    </Grid>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>

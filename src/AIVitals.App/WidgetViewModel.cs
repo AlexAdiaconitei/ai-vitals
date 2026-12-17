@@ -21,9 +21,22 @@ public sealed record WidgetQuotaBandViewModel(
     string ResetText,
     string CountdownText,
     double RingDiameter,
-    MediaBrush SignalBrush)
+    MediaBrush SignalBrush);
+
+public sealed record WidgetCompactVerticalGaugeViewModel(
+    string Label,
+    double UsageValue,
+    string UsageText,
+    string DetailText,
+    MediaBrush SignalBrush);
+
+public sealed record WidgetCompactVerticalGroupViewModel(
+    string? Header,
+    IReadOnlyList<WidgetCompactVerticalGaugeViewModel> Gauges)
 {
-    public Visibility CountdownVisibility => string.IsNullOrEmpty(CountdownText) ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility HeaderVisibility => string.IsNullOrEmpty(Header) ? Visibility.Collapsed : Visibility.Visible;
+    public int Columns => Math.Min(2, Math.Max(1, Gauges.Count));
+    public int RowCount => Math.Max(1, (Gauges.Count + Columns - 1) / Columns);
 }
 
 public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
@@ -44,6 +57,9 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
         AccentBrush = ProviderCatalog.ResolveAccentBrush(providerId);
         LogoBrush = ProviderCatalog.ResolveLogoBrush(providerId);
         _compactBarBrush = AccentBrush;
+        CompactVerticalGroups.Add(new WidgetCompactVerticalGroupViewModel(
+            null,
+            [new WidgetCompactVerticalGaugeViewModel("—", 0, "—", string.Empty, AccentBrush)]));
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -55,7 +71,7 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
     public MediaBrush AccentBrush { get; }
     public ObservableCollection<WidgetQuotaBandViewModel> Bands { get; } = [];
     public ObservableCollection<WidgetQuotaBandViewModel> RingBands { get; } = [];
-    public ObservableCollection<CompactVerticalLine> CompactVerticalLines { get; } = [new CompactVerticalLine("—")];
+    public ObservableCollection<WidgetCompactVerticalGroupViewModel> CompactVerticalGroups { get; } = [];
     public string StateText { get => _stateText; private set => Set(ref _stateText, value); }
     public string DetailText { get => _detailText; private set => Set(ref _detailText, value); }
     public string PrimaryUsageText { get => _primaryUsageText; private set => Set(ref _primaryUsageText, value); }
@@ -103,7 +119,20 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
         CompactUsageValue = compact.PrimaryUsageValue;
         CompactHorizontalText = compact.HorizontalText;
         CompactBarBrush = compact.IsStale ? Dim(AccentBrush) : AccentBrush;
-        Replace(CompactVerticalLines, compact.VerticalLines);
+        Replace(
+            CompactVerticalGroups,
+            compact.VerticalGroups.Select(group => new WidgetCompactVerticalGroupViewModel(
+                group.Header,
+                group.Gauges.Select((gauge, index) =>
+                {
+                    var brush = BandBrush(AccentBrush, index, group.Gauges.Count);
+                    return new WidgetCompactVerticalGaugeViewModel(
+                        gauge.Label,
+                        gauge.UsageValue,
+                        gauge.UsageText,
+                        gauge.DetailText,
+                        gauge.IsStale ? Dim(brush) : brush);
+                }).ToArray())));
 
         var staleBand = snapshots.FirstOrDefault(band => band.IsActive && !band.IsCurrent);
         StateText = staleBand is not null
@@ -139,7 +168,7 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
         MediaBrush signalBrush,
         double ringDiameter) => new(
         ShortLabel(band),
-        band.IsActive ? $"{band.UsedPercentage:0.#}%" : "0%",
+        CompactQuotaFormatter.FormatRoundedPercentage(band),
         band.IsActive ? Math.Clamp((double)band.UsedPercentage, 0, 100) : 0,
         ResetLabel(band, language),
         CompactQuotaFormatter.FormatCountdownOrEmpty(band, now),

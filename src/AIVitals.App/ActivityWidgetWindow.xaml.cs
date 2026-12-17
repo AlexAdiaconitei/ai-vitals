@@ -137,11 +137,7 @@ public partial class ActivityWidgetWindow : Window
             _showDashboard();
             return;
         }
-        if (_preferences.IsLocked)
-        {
-            _showDashboard();
-            return;
-        }
+        if (_preferences.IsLocked) return;
 
         try
         {
