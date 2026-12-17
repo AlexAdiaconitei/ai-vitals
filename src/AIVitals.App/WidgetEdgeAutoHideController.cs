@@ -4,44 +4,49 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using AIVitals.Application;
+using Forms = System.Windows.Forms;
+using WpfPoint = System.Windows.Point;
 
 namespace AIVitals.App;
 
 internal sealed class WidgetEdgeAutoHideController : IDisposable
 {
     private const double ExpandedShadowOpacity = 0.32;
-    private static readonly TimeSpan CollapseDelay = TimeSpan.FromMilliseconds(280);
+    private static readonly TimeSpan CollapseDelay = TimeSpan.FromMilliseconds(650);
+    private static readonly TimeSpan PointerPollInterval = TimeSpan.FromMilliseconds(90);
     private static readonly Duration SlideDuration = new(TimeSpan.FromMilliseconds(190));
 
+    private readonly Window _window;
     private readonly FrameworkElement _surface;
     private readonly TranslateTransform _slideTransform;
     private readonly DropShadowEffect _shadow;
     private readonly UIElement _leftPeekHandle;
     private readonly UIElement _rightPeekHandle;
-    private readonly DispatcherTimer _collapseTimer;
+    private readonly DispatcherTimer _pointerTimer;
     private WidgetEdgeDock _dock;
+    private DateTime? _pointerLeftAtUtc;
     private bool _enabled;
     private bool _isCollapsed;
     private bool _isDragging;
     private int _animationToken;
 
     public WidgetEdgeAutoHideController(
+        Window window,
         FrameworkElement surface,
         TranslateTransform slideTransform,
         DropShadowEffect shadow,
         UIElement leftPeekHandle,
-        UIElement rightPeekHandle,
-        Dispatcher dispatcher)
+        UIElement rightPeekHandle)
     {
+        _window = window;
         _surface = surface;
         _slideTransform = slideTransform;
         _shadow = shadow;
         _leftPeekHandle = leftPeekHandle;
         _rightPeekHandle = rightPeekHandle;
-        _collapseTimer = new DispatcherTimer(DispatcherPriority.Normal, dispatcher) { Interval = CollapseDelay };
-        _collapseTimer.Tick += OnCollapseTick;
+        _pointerTimer = new DispatcherTimer(DispatcherPriority.Normal, window.Dispatcher) { Interval = PointerPollInterval };
+        _pointerTimer.Tick += OnPointerTick;
         _surface.MouseEnter += OnSurfaceMouseEnter;
-        _surface.MouseLeave += OnSurfaceMouseLeave;
     }
 
     public void Update(bool enabled, WidgetEdgeDock dock, bool collapseIfIdle, bool animateCollapse = true)
@@ -51,15 +56,13 @@ internal sealed class WidgetEdgeAutoHideController : IDisposable
 
         if (!enabled)
         {
-            _collapseTimer.Stop();
             _isDragging = false;
             ApplyExpanded(animate: false);
             return;
         }
 
-        if (_isDragging || _surface.IsMouseOver)
+        if (_isDragging)
         {
-            _collapseTimer.Stop();
             ApplyExpanded(animate: false);
             return;
         }
@@ -67,6 +70,12 @@ internal sealed class WidgetEdgeAutoHideController : IDisposable
         if (_isCollapsed)
         {
             ApplyCollapsed(animate: false);
+            return;
+        }
+
+        if (IsPointerInsideWindow())
+        {
+            ApplyExpanded(animate: false);
             return;
         }
 
@@ -79,7 +88,6 @@ internal sealed class WidgetEdgeAutoHideController : IDisposable
     public void BeginDrag()
     {
         _isDragging = true;
-        _collapseTimer.Stop();
         if (_enabled) ApplyExpanded(animate: false);
     }
 
@@ -87,44 +95,50 @@ internal sealed class WidgetEdgeAutoHideController : IDisposable
     {
         _isDragging = false;
         _dock = dock;
-        if (!_enabled) return;
-
-        if (!_surface.IsMouseOver)
-            _collapseTimer.Start();
+        _pointerLeftAtUtc = null;
     }
 
     public void Dispose()
     {
-        _collapseTimer.Stop();
-        _collapseTimer.Tick -= OnCollapseTick;
+        _pointerTimer.Stop();
+        _pointerTimer.Tick -= OnPointerTick;
         _surface.MouseEnter -= OnSurfaceMouseEnter;
-        _surface.MouseLeave -= OnSurfaceMouseLeave;
     }
 
     private void OnSurfaceMouseEnter(object sender, System.Windows.Input.MouseEventArgs eventArgs)
     {
-        if (!_enabled) return;
-        _collapseTimer.Stop();
-        if (_isCollapsed) ApplyExpanded(animate: true);
+        if (_enabled && _isCollapsed) ApplyExpanded(animate: true);
     }
 
-    private void OnSurfaceMouseLeave(object sender, System.Windows.Input.MouseEventArgs eventArgs)
+    private void OnPointerTick(object? sender, EventArgs eventArgs)
     {
-        if (!_enabled || _isDragging) return;
-        _collapseTimer.Stop();
-        _collapseTimer.Start();
+        if (!_enabled || _isCollapsed || _isDragging || IsPointerInsideWindow())
+        {
+            _pointerLeftAtUtc = null;
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        _pointerLeftAtUtc ??= now;
+        if (now - _pointerLeftAtUtc.Value >= CollapseDelay)
+            ApplyCollapsed(animate: true);
     }
 
-    private void OnCollapseTick(object? sender, EventArgs eventArgs)
+    private bool IsPointerInsideWindow()
     {
-        _collapseTimer.Stop();
-        if (!_enabled || _isDragging || _surface.IsMouseOver) return;
-        ApplyCollapsed(animate: true);
+        if (!_window.IsVisible || PresentationSource.FromVisual(_window) is null) return false;
+        var cursor = Forms.Cursor.Position;
+        var local = _window.PointFromScreen(new WpfPoint(cursor.X, cursor.Y));
+        return local.X >= -2 && local.Y >= -2 && local.X <= _window.ActualWidth + 2 && local.Y <= _window.ActualHeight + 2;
     }
 
     private void ApplyExpanded(bool animate)
     {
         _isCollapsed = false;
+        _pointerLeftAtUtc = null;
+        if (_enabled) _pointerTimer.Start();
+        else _pointerTimer.Stop();
+
         var token = ++_animationToken;
         _shadow.Opacity = ExpandedShadowOpacity;
         UpdatePeekHandles(visible: false);
@@ -149,6 +163,8 @@ internal sealed class WidgetEdgeAutoHideController : IDisposable
     private void ApplyCollapsed(bool animate)
     {
         _isCollapsed = true;
+        _pointerLeftAtUtc = null;
+        _pointerTimer.Stop();
         var targetX = _dock.CollapsedOffsetX;
         var token = ++_animationToken;
 

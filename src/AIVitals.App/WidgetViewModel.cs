@@ -19,8 +19,12 @@ public sealed record WidgetQuotaBandViewModel(
     string UsageText,
     double UsageValue,
     string ResetText,
+    string CountdownText,
     double RingDiameter,
-    MediaBrush SignalBrush);
+    MediaBrush SignalBrush)
+{
+    public Visibility CountdownVisibility => string.IsNullOrEmpty(CountdownText) ? Visibility.Collapsed : Visibility.Visible;
+}
 
 public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
 {
@@ -60,7 +64,13 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
     public MediaBrush CompactBarBrush { get => _compactBarBrush; private set => Set(ref _compactBarBrush, value); }
     public Thickness CompactDividerThickness { get => _compactDividerThickness; internal set => Set(ref _compactDividerThickness, value); }
     public int BandCount => Bands.Count;
-    public double VerticalWidth => Math.Max(38, 6 + BandCount * 27);
+    public bool UsesPairedBands => BandCount >= 4 && BandCount % 4 == 0;
+    public int BandGridColumns => UsesPairedBands ? 2 : 1;
+    public int VerticalGridColumns => UsesPairedBands ? 2 : Math.Max(1, BandCount);
+    public int BandRowCount => UsesPairedBands ? BandCount / 2 : Math.Max(1, BandCount);
+    public double VerticalBandHeight => UsesPairedBands ? Math.Floor(332.0 / (BandCount / 2)) : 338;
+    public double VerticalWidth => Math.Max(42, 6 + VerticalGridColumns * VerticalBandColumnWidth);
+    public const double VerticalBandColumnWidth = 36;
     public string AccessibleName => Bands.Count == 0
         ? $"{DisplayName}, {StateText}"
         : $"{DisplayName}, {string.Join(", ", Bands.Select(item => $"{item.ShortLabel} {item.UsageText}"))}, {StateText}";
@@ -79,6 +89,7 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
         var bands = snapshots.Select((band, index) => CreateBand(
             band,
             language,
+            now,
             BandBrush(AccentBrush, index, snapshots.Length),
             ringDiameter: 0)).ToArray();
 
@@ -112,6 +123,11 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
         if (ProviderCatalog.Find(ProviderId)?.HelpTextKey is { } helpKey)
             DetailText += $"\n\n{UiLanguageCatalog.Get(language, helpKey)}";
         OnPropertyChanged(nameof(BandCount));
+        OnPropertyChanged(nameof(UsesPairedBands));
+        OnPropertyChanged(nameof(BandGridColumns));
+        OnPropertyChanged(nameof(VerticalGridColumns));
+        OnPropertyChanged(nameof(BandRowCount));
+        OnPropertyChanged(nameof(VerticalBandHeight));
         OnPropertyChanged(nameof(VerticalWidth));
         OnPropertyChanged(nameof(AccessibleName));
     }
@@ -119,12 +135,14 @@ public sealed class WidgetConnectionViewModel : INotifyPropertyChanged
     private static WidgetQuotaBandViewModel CreateBand(
         QuotaBandSnapshot band,
         string language,
+        DateTimeOffset now,
         MediaBrush signalBrush,
         double ringDiameter) => new(
         ShortLabel(band),
         band.IsActive ? $"{band.UsedPercentage:0.#}%" : "0%",
         band.IsActive ? Math.Clamp((double)band.UsedPercentage, 0, 100) : 0,
         ResetLabel(band, language),
+        CompactQuotaFormatter.FormatCountdownOrEmpty(band, now),
         ringDiameter,
         // A reading we cannot confirm as current is dimmed, never emptied. An empty bar
         // next to a high percentage reads as "no usage left to worry about", which is the
@@ -231,11 +249,20 @@ public sealed class WidgetViewModel : INotifyPropertyChanged
     public CornerRadius CardCornerRadius => Mode switch
     {
         WidgetVisualMode.CompactHorizontal => new CornerRadius(12),
-        WidgetVisualMode.CompactVertical => new CornerRadius(13),
+        WidgetVisualMode.CompactVertical => new CornerRadius(12),
         _ => new CornerRadius(15)
     };
-    public double PeekHandleHeight => Mode == WidgetVisualMode.CompactHorizontal ? 16 : 26;
-    public int TotalBandCount => Connections.Sum(item => Math.Max(1, item.BandCount));
+    public double PeekHandleWidth => Mode == WidgetVisualMode.CompactVertical ? 2 : 3;
+    public double PeekHandleHeight => Mode switch
+    {
+        WidgetVisualMode.CompactHorizontal => 16,
+        WidgetVisualMode.CompactVertical => 14,
+        _ => 26
+    };
+    public Thickness LeftPeekMargin => Mode == WidgetVisualMode.CompactVertical ? new Thickness(1.5, 0, 0, 0) : new Thickness(3, 0, 0, 0);
+    public Thickness RightPeekMargin => Mode == WidgetVisualMode.CompactVertical ? new Thickness(0, 0, 1.5, 0) : new Thickness(0, 0, 3, 0);
+    public int TotalBandRowCount => Connections.Sum(item => item.BandRowCount);
+    public bool HasPairedBands => Connections.Any(item => item.UsesPairedBands);
     public double VerticalContentWidth => Connections.Sum(item => item.VerticalWidth + 6);
 
     public void ApplyPreferences(WidgetPreferences preferences)
@@ -260,7 +287,10 @@ public sealed class WidgetViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(CompactVerticalVisibility));
         OnPropertyChanged(nameof(FullHeaderVisibility));
         OnPropertyChanged(nameof(CardCornerRadius));
+        OnPropertyChanged(nameof(PeekHandleWidth));
         OnPropertyChanged(nameof(PeekHandleHeight));
+        OnPropertyChanged(nameof(LeftPeekMargin));
+        OnPropertyChanged(nameof(RightPeekMargin));
         LayoutChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -291,7 +321,8 @@ public sealed class WidgetViewModel : INotifyPropertyChanged
                 state.Preferences.Language);
         }
         UpdateInteractionChrome(state.Preferences.Language);
-        OnPropertyChanged(nameof(TotalBandCount));
+        OnPropertyChanged(nameof(TotalBandRowCount));
+        OnPropertyChanged(nameof(HasPairedBands));
         OnPropertyChanged(nameof(VerticalContentWidth));
         LayoutChanged?.Invoke(this, EventArgs.Empty);
     }

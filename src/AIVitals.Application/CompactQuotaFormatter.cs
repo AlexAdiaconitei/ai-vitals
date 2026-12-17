@@ -2,7 +2,14 @@ using System.Globalization;
 
 namespace AIVitals.Application;
 
-public sealed record CompactVerticalLine(string Text, bool IsSecondary = false);
+public enum CompactLineKind
+{
+    Label,
+    Value,
+    Detail
+}
+
+public sealed record CompactVerticalLine(string Text, CompactLineKind Kind = CompactLineKind.Value);
 
 public sealed record CompactProviderSummary(
     double PrimaryUsageValue,
@@ -92,7 +99,9 @@ public static class CompactQuotaFormatter
             var variantPrefix = variant is null ? string.Empty : $"{FormatCompactVariant(variant)} ";
             var reading = FormatBandReading(band, nowUtc, language);
             horizontalParts.Add($"{variantPrefix}{reading}");
-            verticalLines.Add(new CompactVerticalLine($"{variantPrefix}{reading}"));
+            if (variant is not null)
+                verticalLines.Add(new CompactVerticalLine(FormatCompactVariant(variant), CompactLineKind.Label));
+            AddVerticalReading(verticalLines, band, nowUtc, language);
         }
 
         return new CompactProviderSummary(
@@ -119,21 +128,21 @@ public static class CompactQuotaFormatter
             })
             .ToArray();
 
-        var pools = new List<(string Label, QuotaBandSnapshot[] Bands)>();
-        if (geminiBands.Length > 0) pools.Add(("Gemini", geminiBands));
-        if (thirdPartyBands.Length > 0) pools.Add(("Claude/GPT", thirdPartyBands));
-        if (otherBands.Length > 0) pools.Add(("Other", otherBands));
+        var pools = new List<(string HorizontalLabel, string VerticalLabel, QuotaBandSnapshot[] Bands)>();
+        if (geminiBands.Length > 0) pools.Add(("Gemini", "Gemini", geminiBands));
+        if (thirdPartyBands.Length > 0) pools.Add(("Claude/GPT", "C/GPT", thirdPartyBands));
+        if (otherBands.Length > 0) pools.Add(("Other", "Other", otherBands));
 
         var horizontalPools = new List<string>(pools.Count);
         var verticalLines = new List<CompactVerticalLine>();
 
-        foreach (var (label, bands) in pools)
+        foreach (var (horizontalLabel, verticalLabel, bands) in pools)
         {
             var readings = bands.Select(band => FormatBandReading(band, nowUtc, language)).ToArray();
-            horizontalPools.Add($"{label} {string.Join(" · ", readings)}");
-            verticalLines.Add(new CompactVerticalLine(label, IsSecondary: true));
-            foreach (var reading in readings)
-                verticalLines.Add(new CompactVerticalLine(reading));
+            horizontalPools.Add($"{horizontalLabel} {string.Join(" · ", readings)}");
+            verticalLines.Add(new CompactVerticalLine(verticalLabel, CompactLineKind.Label));
+            foreach (var band in bands)
+                AddVerticalReading(verticalLines, band, nowUtc, language);
         }
 
         return new CompactProviderSummary(
@@ -161,14 +170,13 @@ public static class CompactQuotaFormatter
             if (string.IsNullOrEmpty(modelLabel))
             {
                 horizontalParts.Add(reading);
-                verticalLines.Add(new CompactVerticalLine(reading));
             }
             else
             {
                 horizontalParts.Add($"{modelLabel} {reading}");
-                verticalLines.Add(new CompactVerticalLine(modelLabel, IsSecondary: true));
-                verticalLines.Add(new CompactVerticalLine(reading));
+                verticalLines.Add(new CompactVerticalLine(FormatVerticalGeminiModel(variant), CompactLineKind.Label));
             }
+            AddVerticalReading(verticalLines, band, nowUtc, language);
         }
 
         return new CompactProviderSummary(
@@ -180,10 +188,30 @@ public static class CompactQuotaFormatter
 
     private static string FormatBandReading(QuotaBandSnapshot band, DateTimeOffset nowUtc, string language)
     {
-        var percentage = band.IsActive ? $"{band.UsedPercentage:0.#}%" : "0%";
+        var percentage = FormatPercentage(band);
         var suffix = FormatResetOrPeriod(band, nowUtc, language);
         return string.IsNullOrEmpty(suffix) ? percentage : $"{percentage} {suffix}";
     }
+
+    private static void AddVerticalReading(
+        List<CompactVerticalLine> lines,
+        QuotaBandSnapshot band,
+        DateTimeOffset nowUtc,
+        string language)
+    {
+        lines.Add(new CompactVerticalLine(FormatPercentage(band)));
+        var suffix = FormatResetOrPeriod(band, nowUtc, language).Replace(" ", string.Empty, StringComparison.Ordinal);
+        if (!string.IsNullOrEmpty(suffix))
+            lines.Add(new CompactVerticalLine(suffix, CompactLineKind.Detail));
+    }
+
+    private static string FormatPercentage(QuotaBandSnapshot band) =>
+        band.IsActive ? $"{band.UsedPercentage:0.#}%" : "0%";
+
+    public static string FormatCountdownOrEmpty(QuotaBandSnapshot band, DateTimeOffset nowUtc) =>
+        band.IsActive && band.ResetsAtUtc is { } reset
+            ? FormatCountdown(reset.ToUniversalTime() - nowUtc.ToUniversalTime())
+            : string.Empty;
 
     private static string FormatCompactVariant(string variant) => variant switch
     {
@@ -203,5 +231,13 @@ public static class CompactQuotaFormatter
             : variant;
         return string.Join(' ', trimmed.Split('-', StringSplitOptions.RemoveEmptyEntries)
             .Select(part => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(part.ToLowerInvariant())));
+    }
+
+    private static string FormatVerticalGeminiModel(string? variant)
+    {
+        var label = FormatCompactGeminiModel(variant)
+            .Replace("Flash", "Fl", StringComparison.OrdinalIgnoreCase)
+            .Replace(" ", string.Empty, StringComparison.Ordinal);
+        return label.Length <= 7 ? label : label[..7];
     }
 }

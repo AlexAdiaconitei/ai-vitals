@@ -199,7 +199,7 @@ The sidebar uses a neutral border and one selected surface. Do not add different
 - Use a glass background, neutral border, and short shadow.
 - Keep the header compact with the app icon and an interaction-state glyph.
 - Free, locked, auto-hide, and click-through states never consume space as visible text; expose them as accessible glyphs with tooltips.
-- Edge auto-hide docks a floating widget (quota or traffic light) to the nearest horizontal edge of its current monitor work area and clips the sliding surface inside the window bounds so it never leaks onto an adjacent monitor. While collapsed, 10 px of the glass frame plus a 3 px teal (`SignalBrush`) peek handle remain visible and hover-interactive, the drop shadow opacity drops to zero so invisible halo pixels never intercept desktop clicks, hovering slides the widget out over 190 ms with cubic ease-out, and leaving collapses it after a 280 ms debounce. When Windows disables client-area animations or high contrast is active, the slide snaps immediately with zero motion. Edge auto-hide and click-through are mutually exclusive because `WS_EX_TRANSPARENT` prevents hover detection on the peek strip. `Ctrl+Shift+U` recovery disables both and returns the widget to the active monitor.
+- Edge auto-hide docks a floating widget (quota or traffic light) to the nearest horizontal edge of its current monitor work area and clips the sliding surface inside the window bounds so it never leaks onto an adjacent monitor. While collapsed, 10 px of the glass frame plus a 3 px teal (`SignalBrush`) peek handle remain visible and hover-interactive (`5 px` with a `2 × 14 px` handle for the thin compact vertical strip), the drop shadow opacity drops to zero so invisible halo pixels never intercept desktop clicks, hovering slides the widget out over 190 ms with cubic ease-out, and leaving the full window footprint collapses it after a 650 ms close delay so resting the pointer on the margin peek spot never flickers. When Windows disables client-area animations or high contrast is active, the slide snaps immediately with zero motion. Edge auto-hide and click-through are mutually exclusive because `WS_EX_TRANSPARENT` prevents hover detection on the peek strip. `Ctrl+Shift+U` recovery disables both and returns the widget to the active monitor.
 - A click opens the quick panel when locked; a double-click opens the dashboard.
 - Use short quota labels: `5H`, `W`, `W·S`, `W·O`, or compact `D`/`M`/duration labels for future windows.
 - Do not show long labels such as “immediate” or “total” inside the widget.
@@ -241,32 +241,32 @@ The sidebar uses a neutral border and one selected surface. Do not add different
 
 ### Horizontal bars
 
-- Fixed width: 420 px.
-- Dynamic height: `58 + bands × 17 + connections × 4`.
-- Each band occupies 17 px with a 7 px track.
-- Structure: provider icon/name, short label, bar, and percentage.
+- Width: 460 px (548 px when any pinned provider renders paired columns).
+- Dynamic height: `58 + bandRows × 17 + connections × 4`.
+- Each band occupies 17 px with a 7 px track, displaying short label, bar, percentage, and live reset countdown when published.
+- When a single provider exposes a multiple of four quota windows, its bands arrange into two columns (`2 × N/2`) instead of four stacked rows.
 - Keep bars close together; do not create a full card for every limit.
 
 ### Vertical bars
 
-- Fixed height: 420 px, matching the horizontal widget width.
-- Dynamic compact width; the current Codex + Claude reference is 144 px.
-- Each bar is 9 px wide inside a 27 px column and a 340 px plot area.
+- Fixed height: 420 px.
+- Dynamic compact width; each column is 36 px wide so short label, percentage, and live reset countdown fit beneath a 9 px vertical track.
+- When a single provider exposes a multiple of four quota windows, its bands arrange into two columns with stacked vertical bars (`2 × N/2`) instead of four columns side by side.
 - Show only the provider icon, never icon plus name.
 - Hide the application name in the vertical header to prevent truncation; retain the app icon and state glyph.
 
 ### Compact horizontal strip
 
-- Fixed height: 46 px (single glass pill row with 12 px corner radius).
+- Fixed height: 46 px (single glass pill row with 12 px corner radius, no hover tooltips so unhide interactions remain unobstructed).
 - Dynamic width measured from pinned providers and formatted countdown text.
 - Leading 15 px activity rings icon with a muted localized `Used` / `Usado` label, followed by one inline segment per pinned provider: 14 px provider SVG, one 34 × 5 px short progress bar showing the tightest active quota window, and monospace percentages with reset countdowns (`3% 2h 35m · 97% 11h 45m`, or grouped pools such as `Gemini 67% 5h · 17% sem | Claude/GPT 0% 5h · 0% sem`).
-- Trailing interaction-state glyph with tooltip and accessible name.
+- Trailing interaction-state glyph with accessible name.
 
 ### Compact vertical strip
 
-- Narrow dynamic width (`112–168 px`) with compact dynamic height (`56 px` chrome plus `28 + lines × 13 px` per provider) and 13 px corner radius.
-- Compact header with 14 px rings icon and state glyph only.
-- Each provider renders a 14 px SVG beside a single 5 px short horizontal bar, followed by stacked monospace lines for each window or model pool.
+- Thin vertical ribbon (`56–86 px` window width, 12 px corner radius, 5 px edge auto-hide peek notch, right-edge anchored across mode switches unless parked on the left, no hover tooltips).
+- Compact centered header with 13 px rings icon and 10 px state glyph.
+- Each provider centers a 14 px SVG above a 6 × 32 px vertical progress bar for its tightest active window, followed by centered monospace percentage and compact countdown lines.
 
 ## 9. Tray menu and quick popup
 

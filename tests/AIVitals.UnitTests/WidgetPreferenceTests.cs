@@ -149,4 +149,16 @@ public sealed class WidgetPreferenceTests
         Assert.Equal(1920, dock.DockedBounds.Right);
         Assert.Equal(880, dock.DockedBounds.Top);
     }
+
+    [Fact]
+    public void Edge_dock_supports_smaller_peek_notch_for_thin_vertical_strip()
+    {
+        WidgetBounds[] monitors = [new(0, 0, 1920, 1040)];
+
+        var dock = WidgetPlacement.CalculateEdgeDock(1850, 200, 60, 280, monitors, peekWidth: 5);
+
+        Assert.Equal(WidgetDockEdge.Right, dock.Edge);
+        Assert.Equal(1860, dock.DockedBounds.Left);
+        Assert.Equal(48, dock.CollapsedOffsetX);
+    }
 }

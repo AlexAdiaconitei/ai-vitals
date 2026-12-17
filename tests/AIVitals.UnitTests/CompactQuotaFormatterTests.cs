@@ -21,7 +21,10 @@ public sealed class CompactQuotaFormatterTests
         Assert.Equal(97, summary.PrimaryUsageValue);
         Assert.False(summary.IsStale);
         Assert.Equal("3% 2h 35m · 97% 11h 45m", summary.HorizontalText);
-        Assert.Equal(["3% 2h 35m", "97% 11h 45m"], summary.VerticalLines.Select(line => line.Text).ToArray());
+        Assert.Equal(["3%", "2h35m", "97%", "11h45m"], summary.VerticalLines.Select(line => line.Text).ToArray());
+        Assert.Equal(
+            [CompactLineKind.Value, CompactLineKind.Detail, CompactLineKind.Value, CompactLineKind.Detail],
+            summary.VerticalLines.Select(line => line.Kind).ToArray());
     }
 
     [Fact]
@@ -52,11 +55,12 @@ public sealed class CompactQuotaFormatterTests
         Assert.Equal("Gemini 67% 5h · 17% sem | Claude/GPT 0% 5h · 0% sem", spanish.HorizontalText);
         Assert.Equal("Gemini 67% 5h · 17% wk | Claude/GPT 0% 5h · 0% wk", english.HorizontalText);
         Assert.Equal(
-            ["Gemini", "67% 5h", "17% sem", "Claude/GPT", "0% 5h", "0% sem"],
+            ["Gemini", "67%", "5h", "17%", "sem", "C/GPT", "0%", "5h", "0%", "sem"],
             spanish.VerticalLines.Select(line => line.Text).ToArray());
-        Assert.True(spanish.VerticalLines[0].IsSecondary);
-        Assert.False(spanish.VerticalLines[1].IsSecondary);
-        Assert.True(spanish.VerticalLines[3].IsSecondary);
+        Assert.Equal(CompactLineKind.Label, spanish.VerticalLines[0].Kind);
+        Assert.Equal(CompactLineKind.Value, spanish.VerticalLines[1].Kind);
+        Assert.Equal(CompactLineKind.Detail, spanish.VerticalLines[2].Kind);
+        Assert.Equal(CompactLineKind.Label, spanish.VerticalLines[5].Kind);
     }
 
     [Fact]
@@ -72,7 +76,7 @@ public sealed class CompactQuotaFormatterTests
 
         Assert.Equal(12, summary.PrimaryUsageValue);
         Assert.Equal("2.5 Flash 4% 21h · 2.5 Pro 12% 18h", summary.HorizontalText);
-        Assert.Equal(["2.5 Flash", "4% 21h", "2.5 Pro", "12% 18h"], summary.VerticalLines.Select(line => line.Text).ToArray());
+        Assert.Equal(["2.5Fl", "4%", "21h", "2.5Pro", "12%", "18h"], summary.VerticalLines.Select(line => line.Text).ToArray());
     }
 
     [Fact]
@@ -107,6 +111,20 @@ public sealed class CompactQuotaFormatterTests
         Assert.Equal("—", summary.HorizontalText);
         Assert.Single(summary.VerticalLines);
         Assert.Equal("—", summary.VerticalLines[0].Text);
+    }
+
+    [Fact]
+    public void Format_countdown_or_empty_returns_empty_when_window_has_no_published_reset()
+    {
+        var withReset = Assert.Single(QuotaBandProjection.Project(
+            [Quota("codex", "codex:rpc:rate-limit:five-hour", 25m, TimeSpan.FromHours(5), Now.AddHours(1).AddMinutes(20))],
+            Now));
+        var withoutReset = Assert.Single(QuotaBandProjection.Project(
+            [QuotaWithoutReset("antigravity", "antigravity:cli:rate-limit:five-hour", 40m)],
+            Now));
+
+        Assert.Equal("1h 20m", CompactQuotaFormatter.FormatCountdownOrEmpty(withReset, Now));
+        Assert.Equal(string.Empty, CompactQuotaFormatter.FormatCountdownOrEmpty(withoutReset, Now));
     }
 
     private static UsageObservation Quota(

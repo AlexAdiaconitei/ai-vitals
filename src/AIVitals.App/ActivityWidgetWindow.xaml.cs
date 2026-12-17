@@ -36,12 +36,12 @@ public partial class ActivityWidgetWindow : Window
         _showDashboard = showDashboard;
         InitializeComponent();
         _edgeAutoHide = new WidgetEdgeAutoHideController(
+            this,
             WidgetContent.SurfaceBorder,
             WidgetContent.SlideTransformElement,
             WidgetContent.CardShadowEffect,
             WidgetContent.LeftPeekIndicator,
-            WidgetContent.RightPeekIndicator,
-            Dispatcher);
+            WidgetContent.RightPeekIndicator);
         _viewModel = new ActivityWidgetViewModel(activitySource, _preferences, language, Dispatcher);
         _viewModel.LayoutChanged += OnLayoutChanged;
         DataContext = _viewModel;
