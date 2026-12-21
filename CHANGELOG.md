@@ -7,28 +7,36 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
-## [0.5.0] - 2026-12-16
+## [0.5.0] - 2026-12-21
 
 ### Added
 
-- AI Vitals monitors Antigravity quotas through the local `agy` CLI (`agy usage --output-format json` on 1.5.22 and newer, `-p /usage` on 1.1.11 through 1.5.21). Before running `agy`, the adapter checks Windows Credential Manager and the local token files so signed-out machines never open a browser sign-in flow. Polling stops permanently if `agy` attempts to start a model turn.
-- AI Vitals monitors Gemini quotas using local OAuth credentials from `~/.gemini/oauth_creds.json` or OpenCode `auth.json`. The adapter refreshes expired tokens in memory using the client credentials installed alongside Gemini CLI, leaves external credential files untouched on disk, and queries per-model quotas from Google Code Assist.
-- The Summary grid, History filters and charts, Connections, Quick status popup, Onboarding, tray tooltip, and floating widget editor now support Codex, Claude Code, Antigravity, and Gemini. History adds a Daily quota period alongside 5-hour and Weekly, and Antigravity and Gemini include SVGL marks and theme-aware brushes.
-- Codex adds a direct HTTP fallback (`https://chatgpt.com/backend-api/wham/usage`) using `auth.json` when the Codex CLI is missing or `codex app-server` cannot start. The adapter also detects API-key authentication and skips spawning `codex app-server` when no ChatGPT session exists.
-- Floating widgets (both the quota widget and the activity traffic light) support opt-in edge auto-hide from the Widget editor, tray menu, and quick popup. Enabling edge auto-hide docks the widget to the nearest monitor edge with a 10 px peek strip (`5 px` for the compact vertical strip), slides out on pointer hover, waits 650 ms after the pointer leaves the window footprint before collapsing, stays clipped inside the active monitor on multi-display setups, and snaps without motion when Windows disables animations or high contrast is active.
-- The quota widget adds two compact strip layouts without hover tooltips: `Compact horizontal strip` (single-row bar with 34 × 5 px horizontal meters) and `Compact vertical strip` (thin right-anchored ribbon with paired 6 × 24 px vertical window gauges and pool headers). Horizontal and vertical bar modes show live reset countdowns on a fixed column grid and pair single-provider multiples of four windows into two-column layouts. Single-clicking a widget no longer opens the quick-status popup.
+- AI Vitals monitors Antigravity quotas through the local `agy` CLI, version 1.1.11 or newer. It checks that you are signed in before it runs `agy`, so a signed-out machine never opens a browser sign-in. If `agy` ever tries to start a model turn, AI Vitals stops polling it.
+- AI Vitals monitors Gemini quotas per model, using the sign-in of Gemini CLI or OpenCode. It renews expired access tokens in memory and never writes to the credential files of either tool.
+- The dashboard, History, Connections, quick status, onboarding, tray tooltip and widget editor support all four providers. The widget shows up to four at once, in the order you choose.
+- History has a daily quota period next to the five-hour and weekly ones.
+- The quota widget has two compact layouts. The horizontal strip is a single row 46 px high. The vertical strip is up to 106 px wide, for a screen edge.
+- The horizontal, vertical and compact layouts show the time left until each quota resets.
+- Both widgets can hide at the screen edge. Turn on **Auto-hide at edge** in the widget editor, the tray menu or, for the quota widget, quick status. The widget leaves a 10 px strip (5 px for the compact vertical layout), slides out when the pointer reaches it, and hides again 250 ms after the pointer leaves. It moves without animation when Windows animations are off or high contrast is on.
+- Codex quotas stay available when the Codex CLI is missing or does not respond. AI Vitals then reads them from the ChatGPT usage endpoint with the sign-in stored in `auth.json`.
+- Codex refreshes as soon as you sign in again or switch account, instead of waiting for the next poll.
+- Accounts without five-hour and weekly windows show their monthly spend limit, for Claude Enterprise and Codex workspaces.
 
 ### Changed
 
-- Claude Code OAuth polling sends a `claude-code` User-Agent header and reads `CLAUDE_CONFIG_DIR` and proxy settings from `settings.json`. It polls every four minutes with exponential backoff, obeys HTTP 429 `Retry-After` headers, and holds rejected tokens for one hour until credentials rotate.
-- Claude Code classifies `user:profile` scope errors and non-subscription auth separately from missing credentials, and maps Enterprise monthly spend quotas when five-hour and weekly windows are absent.
-- The Codex adapter starts `codex app-server` with `-c approval_policy=never -c features.plugins=false`, enforces startup and per-request timeouts, and closes stdin before terminating on shutdown.
-- The Codex adapter classifies 401, 429, and API-key errors with localized health messages and a three-strike auth hold. Its mapper accepts decimal percentages and maps workspace monthly spend caps when standard windows are absent.
+- A single click on a widget no longer opens quick status. Double-click still opens the dashboard.
+- Hovering a provider in the quota widget no longer shows a tooltip.
+- `Ctrl+Shift+U` also turns off edge auto-hide when it recovers the widgets.
+- AI Vitals reads the Claude Code quota every four minutes instead of every minute, and the Codex quota every two. After an error it waits longer between attempts, and it respects the wait time the provider asks for.
+- Claude Code quotas work with a custom `CLAUDE_CONFIG_DIR` and with the proxy set in Claude Code's `settings.json`.
+- Connection messages tell apart an expired session, a rate limit and an API-key account that has no subscription quota. Claude Code also reports a sign-in that lacks the permission to read usage.
+- AI Vitals starts its background Codex process with plugins disabled, and gives up on it when it does not answer in time.
 
 ### Fixed
 
-- A stale lower Claude Code OAuth reading no longer rolls back a fresher, higher live `statusLine` reading within the same reset window. OAuth rate limits and missing profile scope no longer degrade overall Claude health while the live `statusLine` bridge is reporting.
-- Codex quota observation IDs round reset timestamps to the nearest minute so reset-second jitter across a minute boundary does not create duplicate history rows.
+- An old, lower Claude Code reading no longer replaces a newer, higher one from the live status line within the same quota window.
+- Claude Code no longer appears degraded because of a rate limit or a missing permission while the live status line keeps reporting.
+- Codex history no longer gets duplicate rows when the reported reset time shifts by a second.
 
 ## [0.4.1] - 2026-11-05
 
