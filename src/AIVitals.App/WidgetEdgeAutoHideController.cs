@@ -12,7 +12,7 @@ namespace AIVitals.App;
 internal sealed class WidgetEdgeAutoHideController : IDisposable
 {
     private const double ExpandedShadowOpacity = 0.32;
-    private static readonly TimeSpan CollapseDelay = TimeSpan.FromMilliseconds(650);
+    private static readonly TimeSpan CollapseDelay = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan PointerPollInterval = TimeSpan.FromMilliseconds(90);
     private static readonly Duration SlideDuration = new(TimeSpan.FromMilliseconds(190));
 

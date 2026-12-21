@@ -46,7 +46,7 @@
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Center" VerticalAlignment="Center" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid Width="116" Height="116" Margin="1" ToolTip="{Binding DetailText}" AutomationProperties.Name="{Binding AccessibleName}">
+                                <Grid Width="116" Height="116" Margin="1" AutomationProperties.Name="{Binding AccessibleName}">
                                     <Grid.RowDefinitions><RowDefinition Height="18" /><RowDefinition Height="76" /><RowDefinition Height="22" /></Grid.RowDefinitions>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <local:SvgLogo Width="14" Height="14" Source="{Binding LogoSource}" Tint="{Binding LogoBrush}" />
@@ -80,7 +80,7 @@
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid Margin="0,2" ToolTip="{Binding DetailText}" AutomationProperties.Name="{Binding AccessibleName}">
+                                <Grid Margin="0,2" AutomationProperties.Name="{Binding AccessibleName}">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="106" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <local:SvgLogo Width="15" Height="15" Source="{Binding LogoSource}" Tint="{Binding LogoBrush}" />
@@ -109,7 +109,7 @@
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Width="{Binding VerticalWidth}" Margin="3,0" ToolTip="{Binding DetailText}" AutomationProperties.Name="{Binding AccessibleName}">
+                                <StackPanel Width="{Binding VerticalWidth}" Margin="3,0" AutomationProperties.Name="{Binding AccessibleName}">
                                     <local:SvgLogo Width="18" Height="18" Margin="0,0,0,6" HorizontalAlignment="Center"
                                                    Source="{Binding LogoSource}" Tint="{Binding LogoBrush}" />
                                     <ItemsControl ItemsSource="{Binding Bands}" HorizontalAlignment="Center">

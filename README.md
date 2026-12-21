@@ -232,7 +232,7 @@ AI Vitals starts in the notification area. Left-click the tray icon for quick st
 
 Use the tray menu to show or hide the quota widget, change its layout, lock its position, or turn on edge auto-hide or click-through. The Widget section of the dashboard chooses which providers appear and in what order. Drag any free area to move it; the widget snaps to the current monitor's work area and restores its last position at startup.
 
-With edge auto-hide on, the widget docks to the nearest monitor edge and slides away, leaving a strip 10 px wide, or 5 px for the compact vertical layout. Move the pointer onto the strip to bring it back. It hides again 650 ms after the pointer leaves. Auto-hide and click-through cannot be on together, because a click-through widget never sees the pointer. The traffic light has the same option with its own switch.
+With edge auto-hide on, the widget docks to the nearest monitor edge and slides away, leaving a strip 10 px wide, or 5 px for the compact vertical layout. Move the pointer onto the strip to bring it back. It hides again 250 ms after the pointer leaves. Auto-hide and click-through cannot be on together, because a click-through widget never sees the pointer. The traffic light has the same option with its own switch.
 
 Press `Ctrl+Shift+U` to recover both widgets. This makes them visible, disables click-through and edge auto-hide, unlocks them, and moves them to the monitor containing the pointer.
 
